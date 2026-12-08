@@ -327,11 +327,14 @@ function initialisiereTheme() {
     document.documentElement.dataset.theme = gespeichert;
   }
 
-  // Umschalter-Zustand setzen: Die Beschriftung bleibt immer "Dunkelmodus",
+  // Umschalter-Zustand setzen: Der Name bleibt immer "Dunkelmodus",
   // aria-pressed sagt, ob er eingeschaltet ist (Standard-Muster für Umschalter).
+  // Das Symbol zeigt, wohin ein Klick wechselt: Mond = dunkel, Sonne = hell.
   function aktualisiereKnopf() {
     if (!knopf) return;
-    knopf.setAttribute('aria-pressed', String(istDunkel()));
+    const dunkel = istDunkel();
+    knopf.setAttribute('aria-pressed', String(dunkel));
+    knopf.querySelector('.theme-symbol').textContent = dunkel ? '☀' : '☾';
   }
 
   aktualisiereKnopf();
