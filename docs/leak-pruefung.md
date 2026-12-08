@@ -35,14 +35,17 @@ Wiederholungen, Zeichenfolgen und l33t-Ersetzungen (z. B. `P@ssw0rt`).
 (`# Liste: weltweit`, `# Liste: Deutsch`, … `# Liste: Datenleak-Liste (Top 100'000)`).
 Innerhalb jedes Abschnitts gilt: Reihenfolge = Häufigkeit. Die Datei (ca. 1.1 MB,
 komprimiert ca. 0.6 MB) wird beim Öffnen des Tabs geladen und in eine `Map`
-(Passwort → bester Platz und Name der Liste) umgewandelt.
+(Passwort → Platz und Name der Liste) umgewandelt.
 
 - Gesucht wird zuerst genau, dann in Kleinbuchstaben.
-- Steht ein Passwort in mehreren Listen, wird der beste Platz angezeigt
-  (z. B. «hallo123»: Platz 12 der Liste «Deutsch»).
+- Steht ein Passwort in mehreren Listen, gewinnt die Liste mit dem höchsten
+  Vorrang: **Deutsch**, dann **weltweit**, dann die **Datenleak-Liste**, dann die
+  übrigen Sprachen. Innerhalb gleichen Vorrangs zählt der bessere Platz.
+  So erscheint z. B. «hallo» als Platz 9 der Liste «Deutsch» und nicht als
+  Treffer in einer zufälligen anderen Sprache.
 - **Treffer:** Die Bewertung wird auf **0 „Sehr schwach“** heruntergestuft,
-  die Knackzeit auf „sofort“ gesetzt, und eine rote Box nennt Platz und Liste.
-  In den Tipps steht, wie die Bewertung ohne Treffer gelautet hätte.
+  die Knackzeit auf „sofort“ gesetzt. In den Tipps steht, wie die Bewertung
+  ohne Treffer gelautet hätte.
 - Die Liste funktioniert auch offline.
 - Hat die Liste weniger als 5’000 Einträge, wird ein Platzhalter-Hinweis angezeigt.
 
@@ -85,7 +88,7 @@ Weitere Massnahmen:
   (nur die öffentliche Server-Antwort, kein Passwort), damit beim Hin-und-her-Tippen
   nicht erneut gefragt wird.
 - Wird das Passwort gefunden, stuft der Prüfer die Bewertung auf **0 „Sehr schwach“**
-  herunter und zeigt eine rote Box mit der Anzahl Treffer.
+  herunter. Die Anzahl Treffer steht in der Zeile „In Datenleaks“.
 - Bei Fehlern erscheint eine gelbe Box mit dem Knopf „Nochmals versuchen“. Offline wird
   gar nicht erst angefragt.
 - `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `cache: 'no-store'`.
@@ -100,6 +103,22 @@ Weitere Massnahmen:
 > SHA-1 gilt heute nicht mehr als sicher für Signaturen. Hier wird es nur als
 > Nachschlage-Schlüssel verwendet, weil die API so aufgebaut ist. Der Schutz
 > kommt von der k-Anonymität, nicht von SHA-1.
+
+## Eine gemeinsame Warnung
+
+Trifft die Liste, die Leak-Prüfung oder beides zu, erscheint **genau eine** rote
+Box „Achtung: Dieses Passwort ist bekannt und unsicher!“. Darin stehen alle
+Gründe als Aufzählung, zum Beispiel:
+
+- Es kam 355'187-mal in Datenleaks vor.
+- Es gehört zu den häufigsten Passwörtern (Platz 9 der Liste «Deutsch»).
+
+Früher gab es dafür zwei getrennte Boxen; das war für Laien verwirrend.
+
+**Warum beides?** Die lokale Liste antwortet sofort, funktioniert offline und
+nennt einen Platz. Have I Been Pwned kennt dagegen über 900 Millionen
+Passwörter – auch solche, die in keiner Liste stehen (z. B. «sunshine1985»:
+nicht in der Liste, aber 3'069-mal in Leaks).
 
 ## Datenschutz im Prüfer
 

@@ -145,6 +145,18 @@ function ladeZxcvbn() {
 let listenVersprechen = null;
 
 /**
+ * Wichtigkeit einer Liste für die Anzeige (kleiner = wichtiger).
+ * Für Nutzerinnen und Nutzer aus der Schweiz ist «Platz 9 der Liste Deutsch»
+ * aussagekräftiger als z. B. ein Treffer in der isländischen Liste.
+ */
+function listenRang(name) {
+  if (name === 'Deutsch') return 0;
+  if (name.startsWith('weltweit')) return 1;
+  if (name.startsWith('Datenleak')) return 2;
+  return 3;
+}
+
+/**
  * Lädt die Liste häufiger Passwörter.
  *
  * Die Datei besteht aus Abschnitten. Eine Zeile "# Liste: <Name>" beginnt einen
@@ -175,9 +187,14 @@ function ladePasswortliste() {
         if (zeile === '' || zeile.startsWith('#')) continue;
         platz++;
         anzahl++;
-        // Steht ein Passwort in mehreren Listen, merken wir uns den besten (kleinsten) Platz
+        // Steht ein Passwort in mehreren Listen, gewinnt die wichtigere Liste
+        // (Deutsch vor weltweit vor Datenleak-Liste vor anderen Sprachen),
+        // bei gleicher Wichtigkeit der bessere (kleinere) Platz.
         const bisher = eintraege.get(zeile);
-        if (!bisher || platz < bisher.platz) eintraege.set(zeile, { platz, liste });
+        const neu = { platz, liste, rang: listenRang(liste) };
+        if (!bisher || neu.rang < bisher.rang || (neu.rang === bisher.rang && platz < bisher.platz)) {
+          eintraege.set(zeile, neu);
+        }
       }
       return { eintraege, anzahl };
     });
@@ -372,7 +389,32 @@ function initialisiere() {
     box.append(t, p);
   }
 
-  /** Zeigt das Ergebnis der Leak-Suche an (kurze Zeile + ggf. Box). */
+  /**
+   * Zeigt die gemeinsame rote Warnung für bekannte Passwörter
+   * (Treffer in Datenleaks und/oder in der Liste häufiger Passwörter).
+   * @param {string[]} gruende ein oder zwei Sätze
+   */
+  function zeigeWarnung(gruende) {
+    el.liste.className = 'hinweis hinweis-fehler';
+    el.liste.textContent = '';
+    const titel = document.createElement('p');
+    titel.className = 'hinweis-titel';
+    titel.textContent = 'Achtung: Dieses Passwort ist bekannt und unsicher!';
+    const liste = document.createElement('ul');
+    liste.className = 'tippliste';
+    for (const grund of gruende) {
+      const punkt = document.createElement('li');
+      punkt.textContent = grund;
+      liste.append(punkt);
+    }
+    const text = document.createElement('p');
+    text.textContent = 'Angreifer probieren solche Passwörter immer zuerst aus. ' +
+      'Verwende es nicht und ändere es überall, wo du es benutzt.';
+    el.liste.append(titel, liste, text);
+    el.liste.hidden = false;
+  }
+
+  /** Zeigt das Ergebnis der Leak-Suche an (Kurzzeile, bei Fehlern eine Box). */
   function zeigeLeak() {
     el.leakErgebnis.textContent = '';
     switch (leak.art) {
@@ -381,17 +423,10 @@ function initialisiere() {
         el.leakKurz.textContent = 'wird gesucht …';
         break;
       case 'fertig':
-        if (leak.anzahl > 0) {
-          el.leakKurz.textContent = `${formatiereZahl(leak.anzahl)}-mal gefunden`;
-          const box = document.createElement('div');
-          fuelleHinweis(box, 'fehler',
-            `Achtung: Dieses Passwort kam ${formatiereZahl(leak.anzahl)}-mal in Datenleaks vor!`,
-            'Es ist öffentlich bekannt und wird von Angreifern ausprobiert. ' +
-            'Verwende es nicht mehr und ändere es überall, wo du es benutzt.');
-          el.leakErgebnis.append(box);
-        } else {
-          el.leakKurz.textContent = 'nicht gefunden ✓';
-        }
+        // Ein Treffer erscheint in der gemeinsamen Warnung (siehe bewerte()), hier nur die Kurzzeile
+        el.leakKurz.textContent = leak.anzahl > 0
+          ? `${formatiereZahl(leak.anzahl)}-mal gefunden`
+          : 'nicht gefunden ✓';
         break;
       case 'fehler': {
         el.leakKurz.textContent = 'Suche nicht möglich';
@@ -446,26 +481,25 @@ function initialisiere() {
       el.zeit.textContent = 'nicht verfügbar';
     }
 
-    // 2. Abgleich mit der Liste häufiger Passwörter
+    // 2. + 3. Liste häufiger Passwörter und Datenleaks: EINE gemeinsame Warnung
+    const gruende = [];
+    if (leak.art === 'fertig' && leak.anzahl > 0) {
+      gruende.push(`Es kam ${formatiereZahl(leak.anzahl)}-mal in Datenleaks vor.`);
+    }
     const treffer = liste ? sucheInListe(liste.eintraege, passwort) : null;
     if (treffer) {
+      gruende.push(
+        `Es gehört zu den häufigsten Passwörtern (Platz ${formatiereZahl(treffer.platz)} der Liste «${treffer.liste}»` +
+        (treffer.genau ? ').' : ', bis auf Gross-/Kleinschreibung).'));
+    }
+
+    if (gruende.length > 0) {
       stufe = 0; // Herunterstufen: Solche Passwörter werden zuerst ausprobiert
       el.zeit.textContent = 'sofort';
-      fuelleHinweis(el.liste, 'fehler',
-        `Achtung: Dieses Passwort steht auf Platz ${formatiereZahl(treffer.platz)} der Liste «${treffer.liste}»!`,
-        (treffer.genau ? '' : 'Bis auf die Gross-/Kleinschreibung ist es identisch. ') +
-        'Es gehört zu den häufigsten Passwörtern, und Angreifer probieren solche Passwörter immer zuerst aus.');
-      el.liste.hidden = false;
+      zeigeWarnung(gruende);
       tipps.unshift('Wähle ein ganz anderes Passwort – am besten mit dem Passwort- oder Passphrasen-Generator.');
     } else {
       el.liste.hidden = true;
-    }
-
-    // 3. Ergebnis der Leak-Suche einbeziehen
-    if (leak.art === 'fertig' && leak.anzahl > 0) {
-      stufe = 0;
-      el.zeit.textContent = 'sofort';
-      tipps.unshift('Dieses Passwort ist durch Datenleaks bekannt. Verwende es nirgends mehr.');
     }
 
     // Hinweis, wenn die Bewertung heruntergestuft wurde

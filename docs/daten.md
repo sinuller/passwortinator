@@ -59,7 +59,7 @@ Alle Einträge, die wie eine E-Mail-Adresse aussehen (`@name.endung`), wurden en
 |---|---|---|
 | weltweit | 9’999 | `Common-Credentials/xato-net-10-million-passwords-10000.txt` (Mark Burnett, gemeinfrei) |
 | weltweit, neuere Datenleaks | 9’999 | `Common-Credentials/Pwdb_top-10000.txt` (Pwdb-Public) |
-| Deutsch | 9’999 | `Language-Specific/German_common-password-list-top-10000.txt` |
+| Deutsch | 10’007 | Zuerst `Language-Specific/German_Pwdb_common-password-list-top-150.txt`, danach `Language-Specific/German_common-password-list-top-10000.txt`, ohne Doppelte (so steht z. B. «hallo» auf Platz 9) |
 | Französisch | 5’000 | `Language-Specific/French-common-password-list-top-5000.txt` (richelieu) |
 | Chinesisch | 1’000 | `Language-Specific/Chinese-common-password-list-top-1000.txt` |
 | 27 weitere Sprachen | je 150 | `Language-Specific/<Sprache>_Pwdb_common-password-list-top-150.txt` (Italienisch, Spanisch, Portugiesisch, Dänisch, Schwedisch, Norwegisch, Finnisch, Isländisch, Estnisch, Lettisch, Litauisch, Polnisch, Slowakisch, Kroatisch, Ungarisch, Griechisch, Türkisch, Russisch, Ukrainisch, Hebräisch, Hindi, Indonesisch, Malaiisch, Thailändisch, Japanisch, Mandarin, Kantonesisch) |
