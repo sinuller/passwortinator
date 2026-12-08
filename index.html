@@ -19,6 +19,7 @@
   <script type="module" src="js/main.js"></script>
   <script type="module" src="js/generator.js"></script>
   <script type="module" src="js/passphrase.js"></script>
+  <script type="module" src="js/pin.js"></script>
 </head>
 <body>
   <a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
@@ -172,7 +173,50 @@
     <!-- ===================== PIN-Generator ===================== -->
     <section id="panel-pin" class="panel" role="tabpanel" aria-labelledby="tab-pin" tabindex="0" hidden>
       <h2>PIN erstellen</h2>
-      <p>Wird in einer späteren Etappe ergänzt.</p>
+      <p class="einleitung">
+        Eine PIN besteht nur aus Ziffern. Leicht zu erratende PINs wie 1234, 0000,
+        Jahreszahlen oder Geburtsdaten werden automatisch aussortiert.
+      </p>
+
+      <p class="feld-titel" id="pin-ausgabe-titel">Deine neue PIN</p>
+      <div id="pin-ausgabe" class="ergebnis" aria-labelledby="pin-ausgabe-titel"></div>
+      <p class="kennwert" id="pin-kennwert"></p>
+
+      <div class="knopfreihe">
+        <button type="button" id="pin-neu" class="knopf">Neu generieren</button>
+        <button type="button" id="pin-kopieren" class="knopf knopf-zweit">Kopieren</button>
+      </div>
+
+      <fieldset class="optionen">
+        <legend>Einstellungen</legend>
+
+        <div class="feld">
+          <label for="pin-laenge">Länge</label>
+          <div class="regler-zeile">
+            <input type="range" id="pin-laenge" min="4" max="12" value="6" step="1" aria-describedby="pin-laenge-hilfe">
+            <output id="pin-laenge-wert" class="regler-wert" for="pin-laenge">6</output>
+          </div>
+          <span class="feld-hilfe" id="pin-laenge-hilfe">4 bis 12 Ziffern. Wenn möglich mindestens 6 Ziffern verwenden.</span>
+        </div>
+
+        <div class="feld">
+          <label for="pin-anzahl">Mehrere PINs generieren</label>
+          <div class="regler-zeile">
+            <input type="range" id="pin-anzahl" min="1" max="10" value="1" step="1" aria-describedby="pin-anzahl-hilfe">
+            <output id="pin-anzahl-wert" class="regler-wert" for="pin-anzahl">1</output>
+          </div>
+          <span class="feld-hilfe" id="pin-anzahl-hilfe">Wie viele PINs auf einmal? 1 bis 10.</span>
+        </div>
+      </fieldset>
+
+      <div class="hinweis">
+        <p class="hinweis-titel">Gut zu wissen</p>
+        <p>
+          Eine PIN ist nur sicher, wenn das Gerät oder die Karte nach wenigen Fehlversuchen
+          gesperrt wird – zum Beispiel die Bankkarte nach drei falschen Eingaben oder das Handy
+          nach mehreren Versuchen. Für Online-Konten brauchst du ein richtiges Passwort.
+        </p>
+      </div>
     </section>
 
     <!-- ===================== Passwort-Prüfer ===================== -->
