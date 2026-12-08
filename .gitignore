@@ -15,3 +15,6 @@ desktop.ini
 
 # Lokale Claude-Einstellungen (Startkonfiguration, Berechtigungen)
 .claude/
+
+# Lokale Design-Entwürfe (werden nicht veröffentlicht)
+entwuerfe/
