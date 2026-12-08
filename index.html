@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- Alle Skripte sind ES-Module und werden automatisch erst nach dem HTML ausgeführt -->
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/generator.js"></script>
 </head>
 <body>
   <a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
@@ -50,7 +51,53 @@
     <!-- ===================== Passwort-Generator ===================== -->
     <section id="panel-passwort" class="panel" role="tabpanel" aria-labelledby="tab-passwort" tabindex="0">
       <h2>Passwort erstellen</h2>
-      <p>Wird in der nächsten Etappe ergänzt.</p>
+      <p class="einleitung">
+        Ein zufälliges Passwort aus Buchstaben, Zahlen und Sonderzeichen.
+        Je länger das Passwort, desto sicherer ist es.
+      </p>
+
+      <p class="feld-titel" id="pw-ausgabe-titel">Dein neues Passwort</p>
+      <div id="pw-ausgabe" class="ergebnis" aria-labelledby="pw-ausgabe-titel"></div>
+
+      <div class="staerke" id="pw-staerke">
+        <div class="staerke-balken" aria-hidden="true"><span></span></div>
+        <p class="staerke-text"></p>
+      </div>
+      <p class="kennwert" id="pw-kennwert"></p>
+
+      <div class="knopfreihe">
+        <button type="button" id="pw-neu" class="knopf">Neu generieren</button>
+        <button type="button" id="pw-kopieren" class="knopf knopf-zweit">Kopieren</button>
+      </div>
+
+      <fieldset class="optionen">
+        <legend>Einstellungen</legend>
+
+        <div class="feld">
+          <label for="pw-laenge">Länge</label>
+          <div class="regler-zeile">
+            <input type="range" id="pw-laenge" min="8" max="128" value="16" step="1" aria-describedby="pw-laenge-hilfe">
+            <output id="pw-laenge-wert" class="regler-wert" for="pw-laenge">16</output>
+          </div>
+          <span class="feld-hilfe" id="pw-laenge-hilfe">8 bis 128 Zeichen. Empfehlung: mindestens 16 Zeichen.</span>
+        </div>
+
+        <div class="auswahl-gitter">
+          <label class="auswahl"><input type="checkbox" id="pw-gross" checked> Grossbuchstaben (A–Z)</label>
+          <label class="auswahl"><input type="checkbox" id="pw-klein" checked> Kleinbuchstaben (a–z)</label>
+          <label class="auswahl"><input type="checkbox" id="pw-zahlen" checked> Zahlen (0–9)</label>
+          <label class="auswahl"><input type="checkbox" id="pw-sonder" checked> Sonderzeichen (z. B. ! ? # %)</label>
+          <label class="auswahl">
+            <input type="checkbox" id="pw-aehnlich" aria-describedby="pw-aehnlich-hilfe">
+            <span>
+              Ähnliche Zeichen ausschliessen
+              <span class="feld-hilfe" id="pw-aehnlich-hilfe">Ohne I, l, 1, |, O, o und 0 – praktisch zum Abtippen.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div id="pw-meldung" class="hinweis hinweis-warnung" role="alert" hidden></div>
     </section>
 
     <!-- ===================== Passphrasen-Generator ===================== -->
