@@ -50,7 +50,7 @@ export function ladeWortliste(sprache) {
   if (geladeneListen.has(sprache)) return geladeneListen.get(sprache);
 
   const eintrag = WORTLISTEN[sprache];
-  const versprechen = fetch(eintrag.pfad, { cache: 'force-cache' })
+  const versprechen = fetch(eintrag.pfad)
     .then((antwort) => {
       if (!antwort.ok) {
         throw new Error(`Die Datei ${eintrag.pfad} wurde nicht gefunden (Status ${antwort.status}).`);

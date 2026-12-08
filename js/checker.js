@@ -3,10 +3,11 @@
  *
  * 1. Stärkebewertung mit zxcvbn-ts (lokal in js/vendor/zxcvbn-ts/),
  *    mit deutschen und englischen Wörterbüchern und eigener deutscher Übersetzung.
- * 2. Abgleich mit der lokalen Liste der 10'000 häufigsten Passwörter
- *    (data/common-passwords.txt). Treffer stufen die Bewertung herunter.
+ * 2. Abgleich mit der lokalen Liste häufiger Passwörter (data/common-passwords.txt,
+ *    weltweit, viele Sprachen und eine Datenleak-Liste). Treffer stufen die Bewertung herunter.
  * 3. Leak-Prüfung über die Pwned Passwords API von "Have I Been Pwned"
- *    mit k-Anonymität – nur auf Knopfdruck.
+ *    mit k-Anonymität – automatisch, sobald man kurz nicht mehr tippt.
+ *    Ein Treffer stuft die Bewertung ebenfalls herunter.
  *
  * DATENSCHUTZ: Das eingegebene Passwort wird nicht gespeichert, nicht geloggt
  * und nie im Klartext gesendet. Bei der Leak-Prüfung verlassen nur die ersten
@@ -33,6 +34,9 @@ const LISTE_PFAD = 'data/common-passwords.txt';
 const MIN_LISTENGROESSE = 5000;
 
 const HIBP_URL = 'https://api.pwnedpasswords.com/range/';
+
+/** So lange (in ms) muss die Eingabe ruhen, bevor automatisch in Datenleaks gesucht wird. */
+const LEAK_WARTEZEIT = 700;
 
 /**
  * Eigene deutsche Übersetzung der zxcvbn-Hinweise
@@ -141,26 +145,41 @@ function ladeZxcvbn() {
 let listenVersprechen = null;
 
 /**
- * Lädt die Liste der häufigsten Passwörter.
- * @returns {Promise<Map<string, number>>} Passwort -> Platz in der Liste (1 = häufigstes)
+ * Lädt die Liste häufiger Passwörter.
+ *
+ * Die Datei besteht aus Abschnitten. Eine Zeile "# Liste: <Name>" beginnt einen
+ * neuen Abschnitt (z. B. "Deutsch"). Innerhalb eines Abschnitts sind die
+ * Passwörter nach Häufigkeit sortiert. Andere Zeilen mit "#" sind Kommentare.
+ *
+ * @returns {Promise<{eintraege: Map<string, {platz:number, liste:string}>, anzahl:number}>}
  */
 function ladePasswortliste() {
   if (listenVersprechen) return listenVersprechen;
-  listenVersprechen = fetch(LISTE_PFAD, { cache: 'force-cache' })
+  listenVersprechen = fetch(LISTE_PFAD)
     .then((antwort) => {
       if (!antwort.ok) throw new Error(`${LISTE_PFAD}: Status ${antwort.status}`);
       return antwort.text();
     })
     .then((text) => {
-      const liste = new Map();
+      const eintraege = new Map();
+      let liste = 'häufige Passwörter';
       let platz = 0;
+      let anzahl = 0;
       for (const zeile of text.split(/\r?\n/)) {
+        if (zeile.startsWith('# Liste:')) {
+          liste = zeile.slice('# Liste:'.length).trim();
+          platz = 0;
+          continue;
+        }
         // Nur Zeilenumbrüche entfernen – Leerzeichen können Teil eines Passworts sein
         if (zeile === '' || zeile.startsWith('#')) continue;
         platz++;
-        if (!liste.has(zeile)) liste.set(zeile, platz);
+        anzahl++;
+        // Steht ein Passwort in mehreren Listen, merken wir uns den besten (kleinsten) Platz
+        const bisher = eintraege.get(zeile);
+        if (!bisher || platz < bisher.platz) eintraege.set(zeile, { platz, liste });
       }
-      return liste;
+      return { eintraege, anzahl };
     });
   listenVersprechen.catch(() => { listenVersprechen = null; });
   return listenVersprechen;
@@ -168,12 +187,12 @@ function ladePasswortliste() {
 
 /**
  * Sucht ein Passwort in der Liste: zuerst genau, dann ohne Gross-/Kleinschreibung.
- * @returns {{platz:number, genau:boolean}|null}
+ * @returns {{platz:number, liste:string, genau:boolean}|null}
  */
-export function sucheInListe(liste, passwort) {
-  if (liste.has(passwort)) return { platz: liste.get(passwort), genau: true };
+export function sucheInListe(eintraege, passwort) {
+  if (eintraege.has(passwort)) return { ...eintraege.get(passwort), genau: true };
   const klein = passwort.toLowerCase();
-  if (liste.has(klein)) return { platz: liste.get(klein), genau: false };
+  if (eintraege.has(klein)) return { ...eintraege.get(klein), genau: false };
   return null;
 }
 
@@ -191,6 +210,14 @@ export async function sha1Hex(text) {
 }
 
 /**
+ * Zwischenspeicher (nur im Arbeitsspeicher, bis die Seite geschlossen wird):
+ * Hash-Anfang (5 Zeichen) -> Antwort des Servers. Er enthält nur die öffentliche
+ * Antwort von HIBP, kein Passwort. So wird beim Hin-und-her-Tippen nicht jedes Mal
+ * neu angefragt.
+ */
+const hibpAntworten = new Map();
+
+/**
  * Fragt die Pwned Passwords API ab.
  * Gesendet werden nur die ersten 5 Zeichen des Hashes. Der Rest wird lokal verglichen.
  * Mit "Add-Padding" füllt der Server die Antwort mit Scheineinträgen auf,
@@ -204,19 +231,23 @@ export async function pruefeLeak(passwort) {
   const anfang = hash.slice(0, 5);
   const rest = hash.slice(5);
 
-  const antwort = await fetch(HIBP_URL + anfang, {
-    headers: { 'Add-Padding': 'true' },
-    cache: 'no-store',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer'
-  });
-  if (!antwort.ok) {
-    const fehler = new Error(`HIBP-Status ${antwort.status}`);
-    fehler.status = antwort.status;
-    throw fehler;
+  let text = hibpAntworten.get(anfang);
+  if (text === undefined) {
+    const antwort = await fetch(HIBP_URL + anfang, {
+      headers: { 'Add-Padding': 'true' },
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer'
+    });
+    if (!antwort.ok) {
+      const fehler = new Error(`HIBP-Status ${antwort.status}`);
+      fehler.status = antwort.status;
+      throw fehler;
+    }
+    text = await antwort.text();
+    hibpAntworten.set(anfang, text);
   }
 
-  const text = await antwort.text();
   for (const zeile of text.split('\n')) {
     const [suffix, anzahl] = zeile.trim().split(':');
     if (suffix === rest) return Number(anzahl) || 0;
@@ -237,26 +268,43 @@ function initialisiere() {
     staerke: document.getElementById('pr-staerke'),
     punkte: document.getElementById('pr-punkte'),
     zeit: document.getElementById('pr-zeit'),
+    leakKurz: document.getElementById('pr-leak-kurz'),
     liste: document.getElementById('pr-liste'),
     listeInfo: document.getElementById('pr-liste-info'),
+    leakErgebnis: document.getElementById('pr-leak-ergebnis'),
     tipps: document.getElementById('pr-tipps'),
-    leak: document.getElementById('pr-leak'),
-    leakErgebnis: document.getElementById('pr-leak-ergebnis')
+    erklaerung: document.getElementById('leak-erklaerung')
   };
   if (!el.eingabe) return;
 
   let zxcvbn = null;        // fertig eingerichtete zxcvbn-Instanz
   let zxcvbnFehler = false;
-  let liste = null;         // Map der häufigsten Passwörter
+  let liste = null;         // { eintraege, anzahl } der häufigen Passwörter
   let listeFehler = false;
+  let wartezeit = null;     // Timer für die Stärkebewertung
+  let leakTimer = null;     // Timer für die automatische Leak-Suche
   let leakNummer = 0;       // verwirft veraltete Leak-Antworten
-  let wartezeit = null;
+
+  /**
+   * Zustand der Leak-Suche für das aktuell eingegebene Passwort.
+   * Es wird bewusst nur das Ergebnis gemerkt, nicht das Passwort selbst.
+   *   art: 'leer' | 'wartet' | 'laeuft' | 'fertig' | 'fehler'
+   */
+  let leak = { art: 'leer', anzahl: 0, meldung: '' };
 
   /* ---------- Ein-/Ausblenden ---------- */
   el.zeigen.addEventListener('click', () => {
     const sichtbar = el.eingabe.type === 'password';
     el.eingabe.type = sichtbar ? 'text' : 'password';
     el.zeigen.setAttribute('aria-pressed', String(sichtbar));
+  });
+
+  /* ---------- Link "so funktioniert das" öffnet die Erklärung ---------- */
+  document.querySelector('a[href="#leak-erklaerung"]')?.addEventListener('click', (ereignis) => {
+    ereignis.preventDefault(); // Adresse (#pruefen) nicht verändern
+    el.erklaerung.open = true;
+    el.erklaerung.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.erklaerung.querySelector('summary').focus({ preventScroll: true });
   });
 
   /* ---------- Laden beim ersten Öffnen des Tabs ---------- */
@@ -275,7 +323,7 @@ function initialisiere() {
       .finally(fertigGeladen);
 
     ladePasswortliste()
-      .then((map) => { liste = map; })
+      .then((daten) => { liste = daten; })
       .catch((fehler) => {
         listeFehler = true;
         console.warn('Passwortliste nicht geladen:', fehler.message);
@@ -300,7 +348,7 @@ function initialisiere() {
   });
   el.eingabe.addEventListener('focus', starteLaden);
 
-  /* ---------- Bewertung ---------- */
+  /* ---------- Anzeige-Helfer ---------- */
 
   /** Zeigt eine Liste von Tipps an. */
   function zeigeTipps(tipps) {
@@ -312,10 +360,62 @@ function initialisiere() {
     }
   }
 
+  /** Füllt eine Hinweisbox mit Titel und Text. */
+  function fuelleHinweis(box, art, titel, text) {
+    box.className = `hinweis hinweis-${art}`;
+    box.textContent = '';
+    const t = document.createElement('p');
+    t.className = 'hinweis-titel';
+    t.textContent = titel;
+    const p = document.createElement('p');
+    p.textContent = text;
+    box.append(t, p);
+  }
+
+  /** Zeigt das Ergebnis der Leak-Suche an (kurze Zeile + ggf. Box). */
+  function zeigeLeak() {
+    el.leakErgebnis.textContent = '';
+    switch (leak.art) {
+      case 'wartet':
+      case 'laeuft':
+        el.leakKurz.textContent = 'wird gesucht …';
+        break;
+      case 'fertig':
+        if (leak.anzahl > 0) {
+          el.leakKurz.textContent = `${formatiereZahl(leak.anzahl)}-mal gefunden`;
+          const box = document.createElement('div');
+          fuelleHinweis(box, 'fehler',
+            `Achtung: Dieses Passwort kam ${formatiereZahl(leak.anzahl)}-mal in Datenleaks vor!`,
+            'Es ist öffentlich bekannt und wird von Angreifern ausprobiert. ' +
+            'Verwende es nicht mehr und ändere es überall, wo du es benutzt.');
+          el.leakErgebnis.append(box);
+        } else {
+          el.leakKurz.textContent = 'nicht gefunden ✓';
+        }
+        break;
+      case 'fehler': {
+        el.leakKurz.textContent = 'Suche nicht möglich';
+        const box = document.createElement('div');
+        fuelleHinweis(box, 'warnung', 'Die Suche in Datenleaks hat leider nicht geklappt.', leak.meldung);
+        const knopf = document.createElement('button');
+        knopf.type = 'button';
+        knopf.className = 'knopf knopf-zweit';
+        knopf.textContent = 'Nochmals versuchen';
+        knopf.addEventListener('click', () => starteLeakSuche());
+        box.append(knopf);
+        el.leakErgebnis.append(box);
+        break;
+      }
+      default:
+        el.leakKurz.textContent = '–';
+    }
+  }
+
+  /* ---------- Bewertung (zxcvbn + Liste + Leak-Ergebnis) ---------- */
+
   /** Bewertet das aktuell eingegebene Passwort und aktualisiert die Anzeige. */
   function bewerte() {
     const passwort = el.eingabe.value;
-    el.leak.disabled = passwort.length === 0;
 
     if (passwort.length === 0) {
       el.ergebnis.hidden = true;
@@ -323,7 +423,9 @@ function initialisiere() {
       return;
     }
     if (!zxcvbn && !liste) {
-      // Noch nichts geladen (oder alles fehlgeschlagen)
+      // Noch nichts geladen (oder alles fehlgeschlagen) – die Leak-Suche läuft trotzdem
+      el.ergebnis.hidden = false;
+      zeigeLeak();
       return;
     }
 
@@ -344,32 +446,37 @@ function initialisiere() {
       el.zeit.textContent = 'nicht verfügbar';
     }
 
-    // 2. Abgleich mit der Liste der häufigsten Passwörter
-    const treffer = liste ? sucheInListe(liste, passwort) : null;
+    // 2. Abgleich mit der Liste häufiger Passwörter
+    const treffer = liste ? sucheInListe(liste.eintraege, passwort) : null;
     if (treffer) {
       stufe = 0; // Herunterstufen: Solche Passwörter werden zuerst ausprobiert
       el.zeit.textContent = 'sofort';
-      el.liste.textContent = '';
-      const titel = document.createElement('p');
-      titel.className = 'hinweis-titel';
-      titel.textContent = `Achtung: Dieses Passwort steht auf Platz ${formatiereZahl(treffer.platz)} der häufigsten Passwörter!`;
-      const text = document.createElement('p');
-      text.textContent =
+      fuelleHinweis(el.liste, 'fehler',
+        `Achtung: Dieses Passwort steht auf Platz ${formatiereZahl(treffer.platz)} der Liste «${treffer.liste}»!`,
         (treffer.genau ? '' : 'Bis auf die Gross-/Kleinschreibung ist es identisch. ') +
-        'Angreifer probieren solche Passwörter immer zuerst aus. ' +
-        'Die Bewertung wurde deshalb auf «Sehr schwach» heruntergestuft' +
-        (stufeZxcvbn !== null && stufeZxcvbn > 0 ? ` (ohne Liste: «${STUFEN_TEXT[stufeZxcvbn]}»).` : '.');
-      el.liste.append(titel, text);
+        'Es gehört zu den häufigsten Passwörtern, und Angreifer probieren solche Passwörter immer zuerst aus.');
       el.liste.hidden = false;
       tipps.unshift('Wähle ein ganz anderes Passwort – am besten mit dem Passwort- oder Passphrasen-Generator.');
     } else {
       el.liste.hidden = true;
     }
 
+    // 3. Ergebnis der Leak-Suche einbeziehen
+    if (leak.art === 'fertig' && leak.anzahl > 0) {
+      stufe = 0;
+      el.zeit.textContent = 'sofort';
+      tipps.unshift('Dieses Passwort ist durch Datenleaks bekannt. Verwende es nirgends mehr.');
+    }
+
+    // Hinweis, wenn die Bewertung heruntergestuft wurde
+    if (stufe === 0 && stufeZxcvbn !== null && stufeZxcvbn > 0) {
+      tipps.push(`Ohne Listen- und Leak-Treffer hätte die Bewertung «${STUFEN_TEXT[stufeZxcvbn]}» gelautet.`);
+    }
+
     // Hinweis, falls nur eine Platzhalterliste vorhanden ist
-    if (liste && liste.size < MIN_LISTENGROESSE) {
+    if (liste && liste.anzahl < MIN_LISTENGROESSE) {
       el.listeInfo.textContent =
-        `Hinweis: Es ist nur eine kleine Platzhalter-Liste mit ${formatiereZahl(liste.size)} Passwörtern geladen.`;
+        `Hinweis: Es ist nur eine kleine Platzhalter-Liste mit ${formatiereZahl(liste.anzahl)} Passwörtern geladen.`;
       el.listeInfo.hidden = false;
     } else {
       el.listeInfo.hidden = true;
@@ -381,7 +488,6 @@ function initialisiere() {
     }
 
     if (stufe === null) {
-      // Ohne zxcvbn und ohne Treffer gibt es keine Bewertung
       zeigeStaerke(el.staerke, null);
       el.punkte.textContent = '–';
     } else {
@@ -394,78 +500,62 @@ function initialisiere() {
         ? 'Keine Verbesserungsvorschläge – gut gemacht! Verwende dieses Passwort nur für ein einziges Konto.'
         : 'Mach dein Passwort länger oder verwende mehrere zufällige Wörter.');
     }
-    // Doppelte Tipps entfernen
-    zeigeTipps([...new Set(tipps)]);
+    zeigeTipps([...new Set(tipps)]); // doppelte Tipps entfernen
+    zeigeLeak();
   }
 
-  el.eingabe.addEventListener('input', () => {
-    // Altes Leak-Ergebnis gehört zum alten Passwort – entfernen
-    leakNummer++;
-    el.leakErgebnis.textContent = '';
-    el.leak.disabled = el.eingabe.value.length === 0;
-    el.leak.textContent = 'In Datenleaks suchen';
+  /* ---------- Automatische Leak-Suche ---------- */
 
-    // Kurz warten, bis die Eingabe pausiert (flüssigeres Tippen)
-    clearTimeout(wartezeit);
-    wartezeit = setTimeout(bewerte, 150);
-  });
-
-  /* ---------- Leak-Prüfung auf Knopfdruck ---------- */
-
-  function zeigeLeakErgebnis(art, titel, text) {
-    el.leakErgebnis.textContent = '';
-    const box = document.createElement('div');
-    box.className = `hinweis hinweis-${art}`;
-    const t = document.createElement('p');
-    t.className = 'hinweis-titel';
-    t.textContent = titel;
-    const p = document.createElement('p');
-    p.textContent = text;
-    box.append(t, p);
-    el.leakErgebnis.append(box);
-  }
-
-  el.leak.addEventListener('click', async () => {
+  /** Sucht das aktuell eingegebene Passwort in Datenleaks (HIBP, k-Anonymität). */
+  async function starteLeakSuche() {
     const passwort = el.eingabe.value;
     if (!passwort) return;
+    const nummer = ++leakNummer;
 
     if (!window.isSecureContext || !crypto.subtle) {
-      zeigeLeakErgebnis('fehler', 'Prüfung nicht möglich',
-        'Die Leak-Prüfung funktioniert nur, wenn die Seite über https (oder lokal über localhost) geöffnet wird.');
+      leak = { art: 'fehler', anzahl: 0,
+        meldung: 'Die Suche funktioniert nur, wenn die Seite über https (oder lokal über localhost) geöffnet wird.' };
+      bewerte();
+      return;
+    }
+    if (!navigator.onLine) {
+      leak = { art: 'fehler', anzahl: 0,
+        meldung: 'Du bist offline. Die Bewertung und die Liste häufiger Passwörter funktionieren trotzdem. ' +
+          'Für die Suche in Datenleaks brauchst du eine Internetverbindung.' };
+      bewerte();
       return;
     }
 
-    const nummer = ++leakNummer;
-    el.leak.disabled = true;
-    el.leak.textContent = 'Wird geprüft …';
-    el.leakErgebnis.textContent = '';
+    leak = { art: 'laeuft', anzahl: 0, meldung: '' };
+    zeigeLeak();
 
     try {
       const anzahl = await pruefeLeak(passwort);
       if (nummer !== leakNummer) return; // Passwort wurde inzwischen geändert
-      if (anzahl > 0) {
-        zeigeLeakErgebnis('fehler',
-          `Achtung: Dieses Passwort kam ${formatiereZahl(anzahl)}-mal in Datenleaks vor!`,
-          'Es ist öffentlich bekannt und wird von Angreifern ausprobiert. ' +
-          'Verwende es nicht mehr und ändere es überall, wo du es benutzt.');
-      } else {
-        zeigeLeakErgebnis('erfolg',
-          'Gute Nachricht: In keinem bekannten Datenleak gefunden.',
-          'Das heisst aber nicht automatisch, dass das Passwort sicher ist – achte auch auf die Bewertung oben.');
-      }
+      leak = { art: 'fertig', anzahl, meldung: '' };
     } catch (fehler) {
       if (nummer !== leakNummer) return;
       const offline = !navigator.onLine || fehler instanceof TypeError;
-      zeigeLeakErgebnis('fehler', 'Die Prüfung hat leider nicht geklappt.',
-        offline
-          ? 'Bist du mit dem Internet verbunden? Der Dienst «Have I Been Pwned» konnte nicht erreicht werden. Versuch es später nochmals.'
-          : 'Der Dienst «Have I Been Pwned» hat nicht wie erwartet geantwortet. Versuch es in ein paar Minuten nochmals.');
+      leak = { art: 'fehler', anzahl: 0,
+        meldung: offline
+          ? 'Bist du mit dem Internet verbunden? Der Dienst «Have I Been Pwned» konnte nicht erreicht werden.'
+          : 'Der Dienst «Have I Been Pwned» hat nicht wie erwartet geantwortet. Versuch es in ein paar Minuten nochmals.' };
       console.warn('Leak-Prüfung fehlgeschlagen:', fehler.message); // enthält kein Passwort
-    } finally {
-      if (nummer === leakNummer) {
-        el.leak.disabled = el.eingabe.value.length === 0;
-        el.leak.textContent = 'In Datenleaks suchen';
-      }
+    }
+    bewerte();
+  }
+
+  el.eingabe.addEventListener('input', () => {
+    // Neues Passwort: altes Leak-Ergebnis verwerfen
+    leakNummer++;
+    clearTimeout(leakTimer);
+    leak = el.eingabe.value ? { art: 'wartet', anzahl: 0, meldung: '' } : { art: 'leer', anzahl: 0, meldung: '' };
+
+    // Stärke schnell aktualisieren (kurze Pause), Leak-Suche erst bei längerer Pause
+    clearTimeout(wartezeit);
+    wartezeit = setTimeout(bewerte, 150);
+    if (el.eingabe.value) {
+      leakTimer = setTimeout(starteLeakSuche, LEAK_WARTEZEIT);
     }
   });
 }

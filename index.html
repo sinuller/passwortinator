@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!--
     Content-Security-Policy: Der Browser darf nur Dateien aus diesem Repository laden.
-    Einzige Ausnahme ist die HIBP-API für die Leak-Prüfung (nur auf Knopfdruck).
+    Einzige Ausnahme ist die HIBP-API für die Leak-Prüfung (nur Hash-Anfang, k-Anonymität).
   -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <!-- Keine Referrer-Informationen an andere Server weitergeben -->
@@ -227,9 +227,10 @@
       <div class="hinweis hinweis-erfolg">
         <p class="hinweis-titel">🔒 Dein Passwort verlässt dein Gerät nicht</p>
         <p>
-          Die Bewertung läuft komplett in deinem Browser. Nichts wird gespeichert oder gesendet.
-          Nur wenn du selbst auf «In Datenleaks suchen» klickst, wird ein kleiner Teil eines
-          Fingerabdrucks (Hash) verschickt – niemals das Passwort selbst.
+          Die Bewertung läuft in deinem Browser, nichts wird gespeichert. Für die Suche in
+          Datenleaks wird automatisch nur ein kleiner Teil eines «Fingerabdrucks» (Hash)
+          verschickt – niemals das Passwort selbst
+          (<a href="#leak-erklaerung">so funktioniert das</a>).
         </p>
       </div>
 
@@ -253,23 +254,24 @@
           <span class="feld-hilfe">Annahme: Ein Angreifer kann 10’000 Passwörter pro Sekunde ausprobieren.</span>
         </p>
 
+        <p class="kennwert">In Datenleaks: <strong id="pr-leak-kurz">–</strong></p>
+
         <div id="pr-liste" class="hinweis hinweis-fehler" hidden></div>
         <p id="pr-liste-info" class="kennwert" hidden></p>
+        <!-- Ergebnis der automatischen Leak-Suche (Have I Been Pwned) -->
+        <div id="pr-leak-ergebnis" role="status" aria-live="polite"></div>
 
         <h3>Tipps zur Verbesserung</h3>
         <ul id="pr-tipps" class="tippliste"></ul>
       </div>
 
-      <h3>In Datenleaks suchen</h3>
-      <p>
-        Prüfe, ob dein Passwort schon einmal bei einem Hackerangriff veröffentlicht wurde.
-        Dafür wird der Dienst «Have I Been Pwned» verwendet.
-      </p>
-      <button type="button" id="pr-leak" class="knopf" disabled>In Datenleaks suchen</button>
-      <div id="pr-leak-ergebnis" role="status" aria-live="polite"></div>
-
-      <details class="erklaerung">
-        <summary>So funktioniert die Leak-Prüfung (k-Anonymität)</summary>
+      <details class="erklaerung" id="leak-erklaerung">
+        <summary>So funktioniert die Suche in Datenleaks (k-Anonymität)</summary>
+        <p>
+          Sobald du kurz nicht mehr tippst, prüft der Passwortinator automatisch beim Dienst
+          «Have I Been Pwned», ob dein Passwort schon einmal bei einem Hackerangriff
+          veröffentlicht wurde. Dabei passiert Folgendes:
+        </p>
         <ol>
           <li>Dein Browser berechnet aus deinem Passwort einen «Fingerabdruck» (SHA-1-Hash),
             für «password» zum Beispiel <code>5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8</code>.
