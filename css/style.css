@@ -1,0 +1,626 @@
+/* =========================================================
+   Passwortinator – Stylesheet
+   Schlichte Grundversion: helles und dunkles Farbschema,
+   responsive Layout, gut sichtbarer Tastaturfokus.
+   Es werden keine externen Schriften geladen (Systemschriften).
+   ========================================================= */
+
+/* ---------- Farben: Hellmodus (Standard) ---------- */
+:root {
+  --hintergrund: #f4f6fa;
+  --flaeche: #ffffff;
+  --flaeche-2: #eef2f8;
+  --text: #1a1f2b;
+  --text-leise: #485266;
+  --rand: #c9d1de;
+  --primaer: #1d4ed8;
+  --primaer-hover: #1e40af;
+  --primaer-text: #ffffff;
+  --fokus: #b45309;
+  --erfolg: #166534;
+  --erfolg-flaeche: #e7f6ec;
+  --warnung: #8a4b00;
+  --warnung-flaeche: #fff4dc;
+  --gefahr: #b91c1c;
+  --gefahr-flaeche: #fdeaea;
+  --info-flaeche: #e8effd;
+  /* Farben der Stärkeanzeige (Stufe 0 bis 4) */
+  --stufe-0: #dc2626;
+  --stufe-1: #ea580c;
+  --stufe-2: #ca8a04;
+  --stufe-3: #16a34a;
+  --stufe-4: #15803d;
+  --schatten: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --radius: 10px;
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --schrift-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+
+/* ---------- Farben: Dunkelmodus ---------- */
+/* Gilt, wenn der Nutzer den Dunkelmodus gewählt hat ... */
+:root[data-theme="dark"] {
+  --hintergrund: #0f141c;
+  --flaeche: #18202b;
+  --flaeche-2: #212b38;
+  --text: #e6ebf2;
+  --text-leise: #aab5c5;
+  --rand: #364357;
+  --primaer: #8ab4ff;
+  --primaer-hover: #b0ccff;
+  --primaer-text: #0b1220;
+  --fokus: #fbbf24;
+  --erfolg: #6ee7a0;
+  --erfolg-flaeche: #11291c;
+  --warnung: #fcd34d;
+  --warnung-flaeche: #2e2410;
+  --gefahr: #fca5a5;
+  --gefahr-flaeche: #341616;
+  --info-flaeche: #172540;
+  --stufe-0: #f87171;
+  --stufe-1: #fb923c;
+  --stufe-2: #facc15;
+  --stufe-3: #4ade80;
+  --stufe-4: #22c55e;
+  --schatten: 0 1px 3px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+/* ... oder wenn das Betriebssystem dunkel eingestellt ist und nichts anderes gewählt wurde */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hintergrund: #0f141c;
+    --flaeche: #18202b;
+    --flaeche-2: #212b38;
+    --text: #e6ebf2;
+    --text-leise: #aab5c5;
+    --rand: #364357;
+    --primaer: #8ab4ff;
+    --primaer-hover: #b0ccff;
+    --primaer-text: #0b1220;
+    --fokus: #fbbf24;
+    --erfolg: #6ee7a0;
+    --erfolg-flaeche: #11291c;
+    --warnung: #fcd34d;
+    --warnung-flaeche: #2e2410;
+    --gefahr: #fca5a5;
+    --gefahr-flaeche: #341616;
+    --info-flaeche: #172540;
+    --stufe-0: #f87171;
+    --stufe-1: #fb923c;
+    --stufe-2: #facc15;
+    --stufe-3: #4ade80;
+    --stufe-4: #22c55e;
+    --schatten: 0 1px 3px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Grundlagen ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--schrift);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--hintergrund);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+h1, h2, h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5em;
+}
+
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; margin-top: 1.25em; }
+
+p { margin: 0 0 0.9em; }
+
+a {
+  color: var(--primaer);
+  text-underline-offset: 2px;
+}
+
+a:hover { color: var(--primaer-hover); }
+
+code, kbd {
+  font-family: var(--schrift-mono);
+  font-size: 0.95em;
+  background: var(--flaeche-2);
+  padding: 0.05em 0.35em;
+  border-radius: 4px;
+}
+
+/* Gut sichtbarer Fokusrahmen für die Tastaturbedienung */
+:focus-visible {
+  outline: 3px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+/* Nur für Screenreader sichtbar */
+.nur-screenreader {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Sprunglink: erscheint erst beim Fokussieren mit der Tastatur */
+.sprunglink {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  background: var(--primaer);
+  color: var(--primaer-text);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+.sprunglink:focus {
+  top: 0.5rem;
+  color: var(--primaer-text);
+}
+
+/* ---------- Kopfbereich ---------- */
+.kopf {
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--rand);
+}
+
+.kopf-innen {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.logo h1 {
+  font-size: 1.75rem;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.untertitel {
+  margin: 0;
+  color: var(--text-leise);
+}
+
+/* ---------- Tabs ---------- */
+.tabs-nav {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
+  gap: 0.25rem;
+}
+
+.tabs [role="tab"] {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-leise);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.7rem 0.5rem;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+}
+
+.tabs [role="tab"]:hover {
+  color: var(--text);
+  background: var(--flaeche-2);
+}
+
+.tabs [role="tab"][aria-selected="true"] {
+  color: var(--primaer);
+  border-bottom-color: var(--primaer);
+}
+
+/* ---------- Inhalt ---------- */
+.inhalt {
+  flex: 1;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+}
+
+.inhalt:focus { outline: none; }
+
+.panel {
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+  padding: 1.5rem;
+}
+
+.panel:focus-visible { outline-offset: 4px; }
+
+.einleitung {
+  color: var(--text-leise);
+}
+
+/* ---------- Knöpfe ---------- */
+.knopf {
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--primaer);
+  background: var(--primaer);
+  color: var(--primaer-text);
+  cursor: pointer;
+}
+
+.knopf:hover {
+  background: var(--primaer-hover);
+  border-color: var(--primaer-hover);
+}
+
+.knopf:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Zweitrangiger Knopf (umrandet) */
+.knopf-zweit {
+  background: transparent;
+  color: var(--primaer);
+}
+
+.knopf-zweit:hover {
+  background: var(--flaeche-2);
+  color: var(--primaer-hover);
+}
+
+/* Unauffälliger Knopf (z. B. Hell/Dunkel) */
+.knopf-leise {
+  background: var(--flaeche-2);
+  border-color: var(--rand);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.knopf-leise:hover {
+  background: var(--flaeche-2);
+  border-color: var(--text-leise);
+}
+
+/* Eingeschalteter Umschalter (z. B. Dunkelmodus aktiv) */
+.knopf-leise[aria-pressed="true"] {
+  border-color: var(--primaer);
+  color: var(--primaer);
+}
+
+.knopfreihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+/* ---------- Ergebnisanzeige (Passwort, Passphrase, PIN) ---------- */
+.ergebnis {
+  display: block;
+  font-family: var(--schrift-mono);
+  font-size: 1.35rem;
+  line-height: 1.4;
+  padding: 1rem 1.1rem;
+  background: var(--flaeche-2);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  min-height: 3.5rem;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  user-select: all;
+}
+
+.ergebnis-leer {
+  font-family: var(--schrift);
+  font-size: 1rem;
+  color: var(--text-leise);
+  user-select: none;
+}
+
+/* Liste mehrerer PINs */
+.pin-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.4rem 1rem;
+}
+
+/* ---------- Formularelemente ---------- */
+.optionen {
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem 0.5rem;
+  margin: 1.25rem 0 0;
+}
+
+.optionen legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.feld {
+  margin-bottom: 1rem;
+}
+
+.feld > label,
+.feld-titel {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.feld-hilfe {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-leise);
+  margin-top: 0.2rem;
+}
+
+/* Schieberegler mit Wertanzeige daneben */
+.regler-zeile {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.regler-zeile input[type="range"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.regler-wert {
+  font-family: var(--schrift-mono);
+  font-weight: 700;
+  font-size: 1.1rem;
+  min-width: 2.5rem;
+  text-align: right;
+}
+
+input[type="range"] {
+  accent-color: var(--primaer);
+  height: 2rem;
+  cursor: pointer;
+}
+
+/* Kontrollkästchen mit grosser Klickfläche */
+.auswahl {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+
+.auswahl input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  flex-shrink: 0;
+  accent-color: var(--primaer);
+  cursor: pointer;
+}
+
+.auswahl-gitter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+
+select,
+input[type="text"],
+input[type="password"],
+input[type="number"] {
+  font: inherit;
+  color: var(--text);
+  background: var(--flaeche);
+  border: 2px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.7rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+
+select:hover,
+input[type="text"]:hover,
+input[type="password"]:hover,
+input[type="number"]:hover {
+  border-color: var(--text-leise);
+}
+
+input[type="number"] {
+  width: 6rem;
+}
+
+/* Passwortfeld mit Ein-/Ausblenden-Knopf */
+.eingabe-zeile {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.eingabe-zeile input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--schrift-mono);
+  font-size: 1.1rem;
+}
+
+/* ---------- Stärkeanzeige ---------- */
+.staerke {
+  margin-top: 0.9rem;
+}
+
+.staerke-balken {
+  height: 0.6rem;
+  background: var(--flaeche-2);
+  border: 1px solid var(--rand);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.staerke-balken span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--stufe-0);
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.staerke[data-stufe="0"] .staerke-balken span { background: var(--stufe-0); }
+.staerke[data-stufe="1"] .staerke-balken span { background: var(--stufe-1); }
+.staerke[data-stufe="2"] .staerke-balken span { background: var(--stufe-2); }
+.staerke[data-stufe="3"] .staerke-balken span { background: var(--stufe-3); }
+.staerke[data-stufe="4"] .staerke-balken span { background: var(--stufe-4); }
+
+.staerke-text {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+}
+
+.staerke-text strong { font-weight: 700; }
+
+/* ---------- Hinweisboxen ---------- */
+.hinweis {
+  border-left: 5px solid var(--primaer);
+  background: var(--info-flaeche);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+}
+
+.hinweis > :last-child { margin-bottom: 0; }
+
+.hinweis-erfolg {
+  border-left-color: var(--erfolg);
+  background: var(--erfolg-flaeche);
+}
+
+.hinweis-warnung {
+  border-left-color: var(--warnung);
+  background: var(--warnung-flaeche);
+}
+
+.hinweis-fehler {
+  border-left-color: var(--gefahr);
+  background: var(--gefahr-flaeche);
+}
+
+.hinweis-titel {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+/* Zahlen/Kennwerte unter einem Ergebnis */
+.kennwert {
+  font-size: 0.95rem;
+  color: var(--text-leise);
+  margin: 0.5rem 0 0;
+}
+
+.kennwert strong { color: var(--text); }
+
+/* ---------- Prüfer ---------- */
+.ergebnis-block {
+  margin-top: 1.25rem;
+}
+
+.tippliste {
+  margin: 0.3rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.tippliste li { margin-bottom: 0.25rem; }
+
+/* ---------- Tipps ---------- */
+.tipps-gitter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.karte {
+  background: var(--flaeche-2);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.karte h3 {
+  margin-top: 0;
+}
+
+.karte > :last-child { margin-bottom: 0; }
+
+.karte ul {
+  padding-left: 1.2rem;
+  margin: 0.4rem 0 0;
+}
+
+/* ---------- Fussbereich ---------- */
+.fuss {
+  border-top: 1px solid var(--rand);
+  background: var(--flaeche);
+  color: var(--text-leise);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1.25rem 1rem;
+}
+
+.fuss p { margin: 0.25rem auto; max-width: 52rem; }
+
+/* ---------- Kleine Bildschirme (Handy) ---------- */
+@media (max-width: 30rem) {
+  .panel { padding: 1.1rem; }
+  .logo h1 { font-size: 1.45rem; }
+  .ergebnis { font-size: 1.15rem; }
+  .tabs { grid-template-columns: repeat(3, 1fr); }
+  .knopfreihe .knopf { flex: 1 1 auto; }
+}
+
+/* Bewegungen reduzieren, wenn der Nutzer das wünscht */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

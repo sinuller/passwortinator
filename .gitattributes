@@ -1,0 +1,5 @@
+# Einheitliche Zeilenenden (LF) für alle Textdateien, unabhängig vom Betriebssystem
+* text=auto eol=lf
+*.svg text eol=lf
+*.png binary
+*.jpg binary

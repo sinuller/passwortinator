@@ -1,0 +1,17 @@
+# Temporärer Ordner für npm-Downloads und heruntergeladene Rohdaten.
+# Nur die fertigen Browser-Dateien werden nach js/vendor/ bzw. data/ kopiert.
+tmp/
+node_modules/
+package.json
+package-lock.json
+
+# Betriebssystem- und Editor-Dateien
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Lokale Claude-Einstellungen (Startkonfiguration, Berechtigungen)
+.claude/

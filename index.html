@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Content-Security-Policy: Der Browser darf nur Dateien aus diesem Repository laden.
+    Einzige Ausnahme ist die HIBP-API für die Leak-Prüfung (nur auf Knopfdruck).
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <!-- Keine Referrer-Informationen an andere Server weitergeben -->
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Passwortinator: Sichere Passwörter, Passphrasen und PINs direkt im Browser erzeugen und Passwörter prüfen. Kein Tracking, nichts wird gespeichert.">
+  <meta name="color-scheme" content="light dark">
+  <title>Passwortinator – Passwort Generator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Alle Skripte sind ES-Module und werden automatisch erst nach dem HTML ausgeführt -->
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="kopf">
+    <div class="kopf-innen">
+      <div class="logo">
+        <h1>Passwortinator</h1>
+        <p class="untertitel">Passwort Generator</p>
+      </div>
+      <button type="button" id="theme-umschalter" class="knopf knopf-leise" aria-pressed="false">
+        <span class="theme-symbol" aria-hidden="true">☾</span>
+        <span class="theme-text">Dunkelmodus</span>
+      </button>
+    </div>
+
+    <!-- Navigation über Tabs (ARIA-Tab-Muster, mit Pfeiltasten bedienbar) -->
+    <nav class="tabs-nav" aria-label="Bereiche">
+      <div class="tabs" role="tablist" aria-label="Bereiche des Passwortinators">
+        <button type="button" role="tab" id="tab-passwort" aria-controls="panel-passwort" aria-selected="true">Passwort</button>
+        <button type="button" role="tab" id="tab-passphrase" aria-controls="panel-passphrase" aria-selected="false" tabindex="-1">Passphrase</button>
+        <button type="button" role="tab" id="tab-pin" aria-controls="panel-pin" aria-selected="false" tabindex="-1">PIN</button>
+        <button type="button" role="tab" id="tab-pruefen" aria-controls="panel-pruefen" aria-selected="false" tabindex="-1">Prüfen</button>
+        <button type="button" role="tab" id="tab-tipps" aria-controls="panel-tipps" aria-selected="false" tabindex="-1">Tipps</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="inhalt" class="inhalt" tabindex="-1">
+
+    <!-- ===================== Passwort-Generator ===================== -->
+    <section id="panel-passwort" class="panel" role="tabpanel" aria-labelledby="tab-passwort" tabindex="0">
+      <h2>Passwort erstellen</h2>
+      <p>Wird in der nächsten Etappe ergänzt.</p>
+    </section>
+
+    <!-- ===================== Passphrasen-Generator ===================== -->
+    <section id="panel-passphrase" class="panel" role="tabpanel" aria-labelledby="tab-passphrase" tabindex="0" hidden>
+      <h2>Passphrase erstellen</h2>
+      <p>Wird in einer späteren Etappe ergänzt.</p>
+    </section>
+
+    <!-- ===================== PIN-Generator ===================== -->
+    <section id="panel-pin" class="panel" role="tabpanel" aria-labelledby="tab-pin" tabindex="0" hidden>
+      <h2>PIN erstellen</h2>
+      <p>Wird in einer späteren Etappe ergänzt.</p>
+    </section>
+
+    <!-- ===================== Passwort-Prüfer ===================== -->
+    <section id="panel-pruefen" class="panel" role="tabpanel" aria-labelledby="tab-pruefen" tabindex="0" hidden>
+      <h2>Passwort prüfen</h2>
+      <p>Wird in einer späteren Etappe ergänzt.</p>
+    </section>
+
+    <!-- ===================== Tipps ===================== -->
+    <section id="panel-tipps" class="panel" role="tabpanel" aria-labelledby="tab-tipps" tabindex="0" hidden>
+      <h2>Tipps für sichere Passwörter</h2>
+      <p>Wird in einer späteren Etappe ergänzt.</p>
+    </section>
+
+  </main>
+
+  <footer class="fuss">
+    <p>
+      <strong>Der Passwortinator speichert keine Passwörter.</strong>
+      Alles wird direkt in deinem Browser berechnet. Kein Tracking, keine Cookies.
+    </p>
+    <p>
+      Quellcode auf <a href="https://github.com/sinuller/passwortinator">GitHub</a> ·
+      MIT-Lizenz · Ein Projekt von Diar, Lars und Linus
+    </p>
+  </footer>
+
+  <!-- Unsichtbarer Bereich für Ansagen an Screenreader (z. B. "Kopiert") -->
+  <div id="ansage" class="nur-screenreader" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
