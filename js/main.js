@@ -280,9 +280,11 @@ function initialisiereTabs() {
   aktiviere(startTab, { adresse: Boolean(tabAusAdresse()) });
 
   // Wenn jemand den Anker von Hand ändert oder einen internen Link anklickt
+  // (z. B. in den Tipps): Tab wechseln und den Fokus auf den Tab setzen,
+  // damit man mit der Tastatur nicht "im Nichts" landet.
   window.addEventListener('hashchange', () => {
     const tab = tabAusAdresse();
-    if (tab) aktiviere(tab, { adresse: false });
+    if (tab) aktiviere(tab, { adresse: false, fokus: true });
   });
 }
 
