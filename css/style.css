@@ -349,6 +349,11 @@ code, kbd {
   user-select: all;
 }
 
+/* Passphrasen möglichst an den Trennzeichen umbrechen, nicht mitten im Wort */
+#pp-ausgabe {
+  word-break: normal;
+}
+
 .ergebnis-leer {
   font-family: var(--schrift);
   font-size: 1rem;
