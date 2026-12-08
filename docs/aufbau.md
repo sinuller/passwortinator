@@ -20,7 +20,7 @@ lädt die Dateien so, wie sie im Repository liegen.
 ├── data/
 │   ├── wordlist-de.txt   Deutsche Wortliste (ein Wort pro Zeile)
 │   ├── wordlist-en.txt   Englische Wortliste (EFF)
-│   └── common-passwords.txt  10'000 häufigste Passwörter
+│   └── common-passwords.txt  ~140'000 häufige Passwörter (mehrere Listen)
 └── docs/                 Diese Dokumentation
 ```
 

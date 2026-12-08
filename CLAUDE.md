@@ -25,8 +25,10 @@ Er ist **kein Passwort-Manager** und speichert nichts.
   **nie** geloggt (kein `console.log` mit Passwörtern) und **nie** im Klartext
   an einen Server gesendet.
 - Einzige erlaubte Netzwerkverbindung nach aussen: die HIBP-API
-  `https://api.pwnedpasswords.com/range/` – nur auf Knopfdruck und nur mit den
-  ersten 5 Zeichen des SHA-1-Hashes (k-Anonymität).
+  `https://api.pwnedpasswords.com/range/` – nur mit den ersten 5 Zeichen des
+  SHA-1-Hashes (k-Anonymität) und mit `Add-Padding`. Die Abfrage läuft im Tab
+  „Prüfen“ automatisch, sobald die Eingabe kurz ruht (Entscheid des Teams),
+  nie bei jedem einzelnen Tastendruck.
 - Kein Tracking, keine Analytics, keine Cookies.
 - Erlaubt in `localStorage`: nur die Einstellung für Hell-/Dunkelmodus
   (enthält keine persönlichen Daten).

@@ -1,7 +1,8 @@
 # Passwort-Prüfer und Leak-Prüfung
 
 Der Prüfer (`js/checker.js`) kombiniert drei voneinander unabhängige Prüfungen.
-Die ersten beiden laufen bei jeder Eingabe lokal, die dritte nur auf Knopfdruck.
+Die ersten beiden laufen bei jeder Eingabe lokal, die dritte automatisch, sobald die Eingabe
+700 Millisekunden ruht. Alle drei fliessen in eine gemeinsame Bewertung ein.
 
 ## 1. Stärkebewertung mit zxcvbn-ts
 
@@ -28,16 +29,21 @@ Wiederholungen, Zeichenfolgen und l33t-Ersetzungen (z. B. `P@ssw0rt`).
   - Warnung und Verbesserungsvorschläge (`feedback`), ergänzt um einen eigenen
     Tipp bei weniger als 12 Zeichen.
 
-## 2. Liste der häufigsten Passwörter
+## 2. Liste häufiger Passwörter
 
-`data/common-passwords.txt` enthält die 10’000 häufigsten Passwörter
-(Reihenfolge = Häufigkeit). Die Liste wird beim Öffnen des Tabs geladen und in
-eine `Map` (Passwort → Platz) umgewandelt.
+`data/common-passwords.txt` enthält rund 140’000 häufige Passwörter in Abschnitten
+(`# Liste: weltweit`, `# Liste: Deutsch`, … `# Liste: Datenleak-Liste (Top 100'000)`).
+Innerhalb jedes Abschnitts gilt: Reihenfolge = Häufigkeit. Die Datei (ca. 1.1 MB,
+komprimiert ca. 0.6 MB) wird beim Öffnen des Tabs geladen und in eine `Map`
+(Passwort → bester Platz und Name der Liste) umgewandelt.
 
 - Gesucht wird zuerst genau, dann in Kleinbuchstaben.
+- Steht ein Passwort in mehreren Listen, wird der beste Platz angezeigt
+  (z. B. «hallo123»: Platz 12 der Liste «Deutsch»).
 - **Treffer:** Die Bewertung wird auf **0 „Sehr schwach“** heruntergestuft,
-  die Knackzeit auf „sofort“ gesetzt, und eine rote Box nennt den Platz in der
-  Liste sowie die ursprüngliche zxcvbn-Bewertung.
+  die Knackzeit auf „sofort“ gesetzt, und eine rote Box nennt Platz und Liste.
+  In den Tipps steht, wie die Bewertung ohne Treffer gelautet hätte.
+- Die Liste funktioniert auch offline.
 - Hat die Liste weniger als 5’000 Einträge, wird ein Platzhalter-Hinweis angezeigt.
 
 Diese Prüfung ist unabhängig von zxcvbn (das eine eigene, andere Passwortliste
@@ -74,7 +80,14 @@ Passwort  ──SHA-1 (lokal)──►  5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8
 
 Weitere Massnahmen:
 
-- Die Prüfung startet **nur auf Knopfdruck**, nie automatisch bei der Eingabe.
+- Die Prüfung startet **automatisch nach einer Tipp-Pause von 700 ms**, nicht bei jedem
+  Tastendruck. Antworten werden pro Hash-Anfang im Arbeitsspeicher zwischengespeichert
+  (nur die öffentliche Server-Antwort, kein Passwort), damit beim Hin-und-her-Tippen
+  nicht erneut gefragt wird.
+- Wird das Passwort gefunden, stuft der Prüfer die Bewertung auf **0 „Sehr schwach“**
+  herunter und zeigt eine rote Box mit der Anzahl Treffer.
+- Bei Fehlern erscheint eine gelbe Box mit dem Knopf „Nochmals versuchen“. Offline wird
+  gar nicht erst angefragt.
 - `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `cache: 'no-store'`.
 - Ändert man das Passwort während der Abfrage, wird die alte Antwort verworfen.
 - Fehler werden freundlich angezeigt: ohne Internetverbindung („Bist du mit dem

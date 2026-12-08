@@ -49,15 +49,47 @@ awk 'length($0)>=4 && length($0)<=9' de-7776-v1.txt \
   | LC_ALL=C grep -E '^[a-z]{4,9}$' | sort -u > data/wordlist-de.txt
 ```
 
-## data/common-passwords.txt – 10'000 häufigste Passwörter
+## data/common-passwords.txt – häufige Passwörter (mehrere Listen)
 
-- Quelle: `Passwords/Common-Credentials/xato-net-10-million-passwords-10000.txt`
-  aus <https://github.com/danielmiessler/SecLists>,
-  Commit `c205c36a445bff37f8e58a9ec829105cd4975c58`
-- Lizenz: SecLists steht unter MIT. Die Daten stammen aus Mark Burnetts
-  „10 Million Passwords“-Datensatz, den er als gemeinfrei veröffentlicht hat.
-- Sortiert nach Häufigkeit (Zeile 1 = häufigstes Passwort).
-- Aufbereitung: keine (Datei unverändert übernommen).
+Eine Datei mit Abschnitten. Eine Zeile `# Liste: <Name>` beginnt einen neuen
+Abschnitt, innerhalb eines Abschnitts sind die Passwörter nach Häufigkeit sortiert.
+Alle Einträge, die wie eine E-Mail-Adresse aussehen (`@name.endung`), wurden entfernt.
+
+| Abschnitt | Einträge | Quelle (SecLists, Commit `c205c36a445bff37f8e58a9ec829105cd4975c58`) |
+|---|---|---|
+| weltweit | 9’999 | `Common-Credentials/xato-net-10-million-passwords-10000.txt` (Mark Burnett, gemeinfrei) |
+| weltweit, neuere Datenleaks | 9’999 | `Common-Credentials/Pwdb_top-10000.txt` (Pwdb-Public) |
+| Deutsch | 9’999 | `Language-Specific/German_common-password-list-top-10000.txt` |
+| Französisch | 5’000 | `Language-Specific/French-common-password-list-top-5000.txt` (richelieu) |
+| Chinesisch | 1’000 | `Language-Specific/Chinese-common-password-list-top-1000.txt` |
+| 27 weitere Sprachen | je 150 | `Language-Specific/<Sprache>_Pwdb_common-password-list-top-150.txt` (Italienisch, Spanisch, Portugiesisch, Dänisch, Schwedisch, Norwegisch, Finnisch, Isländisch, Estnisch, Lettisch, Litauisch, Polnisch, Slowakisch, Kroatisch, Ungarisch, Griechisch, Türkisch, Russisch, Ukrainisch, Hebräisch, Hindi, Indonesisch, Malaiisch, Thailändisch, Japanisch, Mandarin, Kantonesisch) |
+| Datenleak-Liste (Top 100'000) | 100’000 | Die ersten 100’000 Zeilen der vom Team bereitgestellten Datei `rockyou.txt` (Datenleak der Firma RockYou, 2009; nach Häufigkeit sortiert) |
+
+SecLists steht unter der MIT-Lizenz. Die RockYou-Daten stammen aus einem Datenleak
+und haben keine Lizenz; das Team hat sich bewusst für ihre Verwendung entschieden.
+
+**Warum nicht die ganze RockYou-Liste?** Sie hat 14.3 Millionen Einträge (133 MB).
+Das ist grösser als die 100-MB-Grenze von GitHub und viel zu viel, um es im Browser
+zu laden. Eine Stichprobe von 60 Passwörtern, gleichmässig über die ganze Liste
+verteilt, ergab: **Alle 60 kennt „Have I Been Pwned“ bereits.** Die automatische
+Leak-Suche deckt die komplette Liste also schon ab; lokal liegen die 100’000
+häufigsten, damit sie auch offline erkannt werden.
+
+Eine weitere angebotene Liste (`pass-30.txt`, 6.5 Millionen Einträge) wird nicht
+verwendet: Herkunft unbekannt, alphabetisch statt nach Häufigkeit sortiert und
+mit über 5’000 echten E-Mail-Adressen.
+
+So wurde die Datei erstellt (gekürzt):
+
+```sh
+abschnitt() { echo "# Liste: $1"; tr -d '\r' < "$2" | grep -vE "@[a-z0-9-]+[.][a-z]+" | grep -v '^$' | grep -v '^#'; }
+{ abschnitt "weltweit" xato-net-10-million-passwords-10000.txt
+  abschnitt "Deutsch" German_common-password-list-top-10000.txt
+  # … weitere Abschnitte …
+  echo "# Liste: Datenleak-Liste (Top 100'000)"
+  head -100500 rockyou.txt | tr -d '\r' | grep -v '^$' | grep -viE "@[a-z0-9-]+[.][a-z]{2,}" | grep -v '^#' | head -100000
+} > data/common-passwords.txt
+```
 
 ## Häufige PINs (in js/pin.js)
 
