@@ -1,0 +1,93 @@
+# Aufbau des Codes
+
+Der Passwortinator ist eine statische Webseite ohne Build-Schritt. Der Browser
+lädt die Dateien so, wie sie im Repository liegen.
+
+## Dateien
+
+```
+/
+├── index.html            Einzige HTML-Seite mit allen fünf Tabs
+├── favicon.svg           Symbol im Browser-Tab
+├── css/style.css         Gesamtes Layout, Hell-/Dunkelmodus
+├── js/
+│   ├── main.js           Gemeinsame Funktionen, Tabs, Theme
+│   ├── generator.js      Passwort-Generator
+│   ├── passphrase.js     Passphrasen-Generator
+│   ├── pin.js            PIN-Generator
+│   ├── checker.js        Passwort-Prüfer (zxcvbn-ts, Liste, Leak-Prüfung)
+│   └── vendor/zxcvbn-ts/ Lokale Kopie von zxcvbn-ts mit Lizenzen
+├── data/
+│   ├── wordlist-de.txt   Deutsche Wortliste (ein Wort pro Zeile)
+│   ├── wordlist-en.txt   Englische Wortliste (EFF)
+│   └── common-passwords.txt  10'000 häufigste Passwörter
+└── docs/                 Diese Dokumentation
+```
+
+## Module und Abhängigkeiten
+
+Alle eigenen Skripte sind **ES-Module** (`<script type="module">`). Module werden
+automatisch erst ausgeführt, wenn das HTML fertig eingelesen ist.
+
+```
+generator.js ─┐
+passphrase.js ┼──► importieren Hilfsfunktionen aus main.js
+pin.js ───────┤
+checker.js ───┘
+```
+
+`main.js` stellt bereit:
+
+| Funktion | Zweck |
+|---|---|
+| `zufallsIndex(max)` | Sichere Zufallszahl 0 … max-1 (Rejection Sampling, siehe [generatoren.md](generatoren.md)) |
+| `zufallsElement(liste)`, `mischen(liste)` | Zufälliges Element bzw. Fisher-Yates-Mischen |
+| `kopiereText(text, knopf)` | Kopieren in die Zwischenablage mit „Kopiert ✓“ am Knopf |
+| `zeigeStaerke(element, stufe, zusatz)` | Stärkebalken (Stufe 0–4) mit Text |
+| `stufeAusBits(bits)` | Ordnet einer Entropie eine Stufe zu (siehe [entropie.md](entropie.md)) |
+| `formatiereZahl(zahl)` | Schweizer Zahlenformat (1’000’000) |
+| `ansagen(text)` | Meldung für Screenreader über eine `aria-live`-Region |
+
+Ausserdem richtet `main.js` beim Ereignis `DOMContentLoaded` die Tabs und den
+Hell-/Dunkelmodus ein.
+
+## Tabs
+
+- Aufbau nach dem [ARIA-Tab-Muster](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/):
+  `role="tablist"`, `role="tab"` und `role="tabpanel"`.
+- Bedienung: Klick, Pfeiltasten links/rechts (bzw. oben/unten), Pos1 und Ende.
+- Der aktive Tab steht im Anker der Adresse (`#passwort`, `#passphrase`, `#pin`,
+  `#pruefen`, `#tipps`). So kann man direkt auf einen Tab verlinken.
+- Bei jedem Wechsel löst `main.js` das Ereignis `passwortinator:tab` aus.
+  `passphrase.js` und `checker.js` nutzen es, um ihre Daten erst beim ersten Öffnen
+  des Tabs zu laden (die Seite startet dadurch schneller).
+
+## Hell-/Dunkelmodus
+
+- Standard ist die Einstellung des Betriebssystems (`prefers-color-scheme`).
+- Der Knopf „Dunkelmodus“ setzt `data-theme="dark"` bzw. `"light"` auf `<html>`.
+  Die Wahl wird als einzige Einstellung im `localStorage` gespeichert.
+- Alle Farben sind CSS-Variablen in `css/style.css`. Die Kontraste erfüllen
+  mindestens WCAG AA.
+
+## Sicherheit im HTML
+
+- **Content-Security-Policy** (Meta-Tag in `index.html`): Skripte, Styles, Bilder
+  und Daten nur vom eigenen Server; Verbindungen zusätzlich nur zu
+  `https://api.pwnedpasswords.com`. Inline-Skripte sind dadurch blockiert.
+- `<meta name="referrer" content="no-referrer">`: Bei der Leak-Prüfung wird nicht
+  mitgeteilt, von welcher Seite die Anfrage kommt.
+
+## Barrierefreiheit
+
+- Alle Bedienelemente haben sichtbare Beschriftungen (`<label>`), Zusatzinfos per
+  `aria-describedby`.
+- Gut sichtbarer Fokusrahmen (`:focus-visible`), Sprunglink „Zum Inhalt springen“.
+- Umschalter (Dunkelmodus, Passwort anzeigen) verwenden `aria-pressed`.
+- Meldungen wie „Kopiert“ werden über eine `aria-live`-Region angesagt.
+- Animationen werden bei `prefers-reduced-motion` abgeschaltet.
+
+## Regeln
+
+Die verbindlichen Regeln (Zufall, Datenschutz, Schreibweise, Pfade, keine
+Build-Tools, keine Drittanbieter-Ressourcen) stehen in [`../CLAUDE.md`](../CLAUDE.md).
