@@ -20,6 +20,7 @@
   <script type="module" src="js/generator.js"></script>
   <script type="module" src="js/passphrase.js"></script>
   <script type="module" src="js/pin.js"></script>
+  <script type="module" src="js/checker.js"></script>
 </head>
 <body>
   <a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
@@ -222,7 +223,65 @@
     <!-- ===================== Passwort-Prüfer ===================== -->
     <section id="panel-pruefen" class="panel" role="tabpanel" aria-labelledby="tab-pruefen" tabindex="0" hidden>
       <h2>Passwort prüfen</h2>
-      <p>Wird in einer späteren Etappe ergänzt.</p>
+
+      <div class="hinweis hinweis-erfolg">
+        <p class="hinweis-titel">🔒 Dein Passwort verlässt dein Gerät nicht</p>
+        <p>
+          Die Bewertung läuft komplett in deinem Browser. Nichts wird gespeichert oder gesendet.
+          Nur wenn du selbst auf «In Datenleaks suchen» klickst, wird ein kleiner Teil eines
+          Fingerabdrucks (Hash) verschickt – niemals das Passwort selbst.
+        </p>
+      </div>
+
+      <div class="feld">
+        <label for="pr-eingabe">Passwort eingeben</label>
+        <div class="eingabe-zeile">
+          <input type="password" id="pr-eingabe" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pr-status">
+          <button type="button" id="pr-zeigen" class="knopf knopf-zweit" aria-controls="pr-eingabe" aria-pressed="false">Anzeigen</button>
+        </div>
+      </div>
+      <p id="pr-status" class="kennwert"></p>
+
+      <div id="pr-ergebnis" class="ergebnis-block" hidden>
+        <div class="staerke" id="pr-staerke">
+          <div class="staerke-balken" aria-hidden="true"><span></span></div>
+          <p class="staerke-text" aria-live="polite"></p>
+        </div>
+        <p class="kennwert">Punktzahl: <strong id="pr-punkte"></strong> von 4</p>
+        <p class="kennwert">
+          Geschätzte Zeit zum Knacken: <strong id="pr-zeit"></strong>
+          <span class="feld-hilfe">Annahme: Ein Angreifer kann 10’000 Passwörter pro Sekunde ausprobieren.</span>
+        </p>
+
+        <div id="pr-liste" class="hinweis hinweis-fehler" hidden></div>
+        <p id="pr-liste-info" class="kennwert" hidden></p>
+
+        <h3>Tipps zur Verbesserung</h3>
+        <ul id="pr-tipps" class="tippliste"></ul>
+      </div>
+
+      <h3>In Datenleaks suchen</h3>
+      <p>
+        Prüfe, ob dein Passwort schon einmal bei einem Hackerangriff veröffentlicht wurde.
+        Dafür wird der Dienst «Have I Been Pwned» verwendet.
+      </p>
+      <button type="button" id="pr-leak" class="knopf" disabled>In Datenleaks suchen</button>
+      <div id="pr-leak-ergebnis" role="status" aria-live="polite"></div>
+
+      <details class="erklaerung">
+        <summary>So funktioniert die Leak-Prüfung (k-Anonymität)</summary>
+        <ol>
+          <li>Dein Browser berechnet aus deinem Passwort einen «Fingerabdruck» (SHA-1-Hash),
+            für «password» zum Beispiel <code>5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8</code>.
+            Aus dem Fingerabdruck kann man das Passwort nicht direkt zurückrechnen.</li>
+          <li>Nur die <strong>ersten 5 Zeichen</strong> (hier <code>5BAA6</code>) werden an
+            Have I Been Pwned geschickt.</li>
+          <li>Der Dienst antwortet mit einer Liste von mehreren hundert Fingerabdrücken,
+            die alle mit diesen 5 Zeichen beginnen, und wie oft sie in Leaks vorkamen.</li>
+          <li>Dein Browser sucht in dieser Liste selbst nach dem Rest deines Fingerabdrucks.
+            Der Dienst erfährt also nie, welches Passwort du geprüft hast.</li>
+        </ol>
+      </details>
     </section>
 
     <!-- ===================== Tipps ===================== -->

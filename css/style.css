@@ -573,6 +573,32 @@ input[type="number"] {
 
 .tippliste li { margin-bottom: 0.25rem; }
 
+/* Aufklappbare Erklärung */
+.erklaerung {
+  margin-top: 1.25rem;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 0.6rem 1rem;
+  background: var(--flaeche-2);
+}
+
+.erklaerung summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.2rem 0;
+}
+
+.erklaerung ol {
+  margin: 0.6rem 0 0.3rem;
+  padding-left: 1.3rem;
+}
+
+.erklaerung li { margin-bottom: 0.4rem; }
+
+.erklaerung code { overflow-wrap: anywhere; }
+
+#pr-leak-ergebnis:empty { display: none; }
+
 /* ---------- Tipps ---------- */
 .tipps-gitter {
   display: grid;
