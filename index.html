@@ -18,6 +18,7 @@
   <!-- Alle Skripte sind ES-Module und werden automatisch erst nach dem HTML ausgeführt -->
   <script type="module" src="js/main.js"></script>
   <script type="module" src="js/generator.js"></script>
+  <script type="module" src="js/passphrase.js"></script>
 </head>
 <body>
   <a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
@@ -103,7 +104,69 @@
     <!-- ===================== Passphrasen-Generator ===================== -->
     <section id="panel-passphrase" class="panel" role="tabpanel" aria-labelledby="tab-passphrase" tabindex="0" hidden>
       <h2>Passphrase erstellen</h2>
-      <p>Wird in einer späteren Etappe ergänzt.</p>
+      <p class="einleitung">
+        Eine Passphrase besteht aus mehreren zufällig gewählten Wörtern.
+        Sie ist leicht zu merken und trotzdem sehr sicher (Diceware-Prinzip).
+      </p>
+
+      <p class="feld-titel" id="pp-ausgabe-titel">Deine neue Passphrase</p>
+      <div id="pp-ausgabe" class="ergebnis ergebnis-leer" aria-labelledby="pp-ausgabe-titel">Wortliste wird geladen …</div>
+
+      <div class="staerke" id="pp-staerke">
+        <div class="staerke-balken" aria-hidden="true"><span></span></div>
+        <p class="staerke-text"></p>
+      </div>
+      <p class="kennwert" id="pp-kennwert"></p>
+      <div id="pp-meldung" class="hinweis hinweis-warnung" role="alert" hidden></div>
+
+      <div class="knopfreihe">
+        <button type="button" id="pp-neu" class="knopf" disabled>Neu generieren</button>
+        <button type="button" id="pp-kopieren" class="knopf knopf-zweit" disabled>Kopieren</button>
+      </div>
+
+      <fieldset class="optionen">
+        <legend>Einstellungen</legend>
+
+        <div class="feld">
+          <label for="pp-sprache">Sprache der Wörter</label>
+          <select id="pp-sprache">
+            <option value="de" selected>Deutsch</option>
+            <option value="en">Englisch</option>
+          </select>
+        </div>
+
+        <div class="feld">
+          <label for="pp-anzahl">Anzahl Wörter</label>
+          <div class="regler-zeile">
+            <input type="range" id="pp-anzahl" min="3" max="10" value="5" step="1" aria-describedby="pp-anzahl-hilfe">
+            <output id="pp-anzahl-wert" class="regler-wert" for="pp-anzahl">5</output>
+          </div>
+          <span class="feld-hilfe" id="pp-anzahl-hilfe">3 bis 10 Wörter. Empfehlung: mindestens 5 Wörter.</span>
+        </div>
+
+        <div class="feld">
+          <label for="pp-trennzeichen">Trennzeichen zwischen den Wörtern</label>
+          <select id="pp-trennzeichen">
+            <option value="-" selected>Bindestrich ( - )</option>
+            <option value=" ">Leerzeichen</option>
+            <option value=".">Punkt ( . )</option>
+            <option value="_">Unterstrich ( _ )</option>
+            <option value="+">Pluszeichen ( + )</option>
+            <option value="">Kein Trennzeichen</option>
+          </select>
+        </div>
+
+        <div class="auswahl-gitter">
+          <label class="auswahl"><input type="checkbox" id="pp-gross"> Wörter grossschreiben</label>
+          <label class="auswahl">
+            <input type="checkbox" id="pp-zahl" aria-describedby="pp-zahl-hilfe">
+            <span>
+              Zahl anhängen
+              <span class="feld-hilfe" id="pp-zahl-hilfe">Eine zufällige Zahl von 0 bis 99, falls eine Webseite eine Ziffer verlangt.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
     </section>
 
     <!-- ===================== PIN-Generator ===================== -->
