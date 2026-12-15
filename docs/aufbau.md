@@ -43,6 +43,7 @@ checker.js ───┘
 | `zufallsIndex(max)` | Sichere Zufallszahl 0 … max-1 (Rejection Sampling, siehe [generatoren.md](generatoren.md)) |
 | `zufallsElement(liste)`, `mischen(liste)` | Zufälliges Element bzw. Fisher-Yates-Mischen |
 | `kopiereText(text, knopf)` | Kopieren in die Zwischenablage mit „Kopiert ✓“ am Knopf |
+| `zeigeErgebnisText(element, text, {effekt})` | Zeigt ein Ergebnis an; mit `effekt: true` werden die Zeichen kurz „gewürfelt“ (höchstens ca. 0.8 s, entfällt bei „Bewegung reduzieren“). Kopiert wird immer der echte Wert, nie der Text während des Effekts. |
 | `zeigeStaerke(element, stufe, zusatz)` | Stärkeanzeige als Herzen (Stufe 0–4 = 1–5 Herzen) mit Text |
 | `stufeAusBits(bits)` | Ordnet einer Entropie eine Stufe zu (siehe [entropie.md](entropie.md)) |
 | `formatiereZahl(zahl)` | Schweizer Zahlenformat (1’000’000) |
@@ -57,7 +58,7 @@ Hell-/Dunkelmodus ein.
   `role="tablist"`, `role="tab"` und `role="tabpanel"`.
 - Bedienung: Klick, Pfeiltasten links/rechts (bzw. oben/unten), Pos1 und Ende.
 - Der aktive Tab steht im Anker der Adresse (`#passwort`, `#passphrase`, `#pin`,
-  `#pruefen`, `#tipps`). So kann man direkt auf einen Tab verlinken.
+  `#pruefen`). So kann man direkt auf einen Tab verlinken.
 - Bei jedem Wechsel löst `main.js` das Ereignis `passwortinator:tab` aus.
   `passphrase.js` und `checker.js` nutzen es, um ihre Daten erst beim ersten Öffnen
   des Tabs zu laden (die Seite startet dadurch schneller).
@@ -70,7 +71,12 @@ zu machen.
 
 - **Titel** in Grossbuchstaben mit hartem, versetztem Schatten, darunter
   „Press Start“ (blinkt beim Laden nur kurz und bleibt dann stehen).
-- **Tabs als Spielmenü:** Der aktive Tab ist mit ▶ markiert (nicht nur mit Farbe).
+- **Tabs als Spielmenü:** Vier grosse Menü-Knöpfe (Passwort, Passphrase, PIN,
+  Prüfen) mit Symbol und kurzem Hinweis. Der aktive Knopf ist hervorgehoben und
+  mit ▶ markiert (nicht nur mit Farbe).
+- **Würfeln:** Beim Generieren werden die Zeichen kurz „gewürfelt“ und bleiben
+  dann von links nach rechts stehen – wie bei einem Spielautomaten. Die
+  Zwischenzeichen kommen ebenfalls aus `crypto.getRandomValues()`.
 - **Pixel-Rahmen:** Kästen, Felder und Knöpfe haben eckige Rahmen mit
   „abgeschnittenen“ Ecken. Sie entstehen aus vier Schatten ohne Unschärfe
   (`box-shadow`); im Windows-Kontrastdesign werden stattdessen echte Rahmen gezeigt.
@@ -85,7 +91,7 @@ zu machen.
   Nur Titel, Beschriftungen und Knöpfe stehen in Grossbuchstaben, längere Texte
   normal. Zeichen wie ▶ kommen aus dem CSS (`content: "▶" / ""`) und werden von
   Screenreadern nicht vorgelesen.
-- **Handy:** Die Tabs stehen zu dritt in einer Zeile, die Knöpfe werden breiter.
+- **Handy und Tablet:** Die Tabs stehen als 2 × 2 Raster, die Knöpfe werden breiter.
 
 ## Hell-/Dunkelmodus
 

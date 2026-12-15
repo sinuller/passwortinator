@@ -24,7 +24,6 @@ _Screenshot folgt._
 | **Passphrase** | Mehrere zufällige Wörter nach dem Diceware-Prinzip, deutsche oder englische Wortliste. 3–10 Wörter (Standard 5), Trennzeichen, Grossschreibung und angehängte Zahl einstellbar. Anzeige der Entropie in Bit. |
 | **PIN** | PINs mit 4–12 Ziffern (Standard 6), bis zu 10 auf einmal. Unsichere PINs (z. B. 1234, 0000, 1212, Jahreszahlen, Geburtsdaten, häufige PINs) werden automatisch verworfen. Anzeige der möglichen Kombinationen. |
 | **Prüfen** | Stärkebewertung mit zxcvbn-ts (Punktzahl 0–4, geschätzte Knackzeit, Tipps auf Deutsch). Abgleich mit rund 140'000 häufigen Passwörtern (weltweit, Deutsch, Französisch, Chinesisch und 27 weitere Sprachen sowie eine Datenleak-Liste). Sobald man kurz nicht mehr tippt, wird automatisch geprüft, ob das Passwort in bekannten Datenleaks vorkommt (Have I Been Pwned, mit k-Anonymität). Treffer stufen die Bewertung auf «Sehr schwach» herunter. |
-| **Tipps** | Einfache Tipps zu langen Passwörtern, Wiederverwendung, Passwort-Managern, Zwei-Faktor-Authentifizierung und sicheren PINs. |
 
 **Design:** Die Seite sieht aus wie ein altes Videospiel („Passwortinator 3000“):
 Pixel-Rahmen, die Stärke als Herzen (Leben) und ein Erfolg bei sehr starken

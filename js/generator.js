@@ -19,7 +19,8 @@ import {
   zeigeStaerke,
   stufeAusBits,
   formatiereZahl,
-  ansagen
+  ansagen,
+  zeigeErgebnisText
 } from './main.js';
 
 /* ---------- Zeichengruppen ---------- */
@@ -156,8 +157,15 @@ function initialisiere() {
     };
   }
 
-  /** Erzeugt ein neues Passwort und aktualisiert die Anzeige. */
-  function generieren() {
+  // Das zuletzt erzeugte Passwort (nur im Arbeitsspeicher, für den Kopieren-Knopf)
+  let aktuellesPasswort = '';
+
+  /**
+   * Erzeugt ein neues Passwort und aktualisiert die Anzeige.
+   * @param {{effekt?: boolean}|Event} [einstellung] effekt: true = Zeichen "rattern" kurz durch
+   */
+  function generieren(einstellung) {
+    const effekt = einstellung?.effekt === true;
     const laenge = Number(el.laenge.value);
     el.laengeWert.textContent = String(laenge);
 
@@ -166,7 +174,8 @@ function initialisiere() {
 
     if (gruppen.length === 0) {
       // Keine Zeichengruppe gewählt: freundlich darauf hinweisen
-      el.ausgabe.textContent = 'Kein Passwort möglich';
+      aktuellesPasswort = '';
+      zeigeErgebnisText(el.ausgabe, 'Kein Passwort möglich');
       el.ausgabe.classList.add('ergebnis-leer');
       el.meldung.textContent = 'Bitte wähle mindestens eine Zeichengruppe aus (z. B. Kleinbuchstaben).';
       el.meldung.hidden = false;
@@ -179,7 +188,8 @@ function initialisiere() {
     el.meldung.hidden = true;
     el.kopieren.disabled = false;
     el.ausgabe.classList.remove('ergebnis-leer');
-    el.ausgabe.textContent = erzeugePasswort(laenge, optionen);
+    aktuellesPasswort = erzeugePasswort(laenge, optionen);
+    zeigeErgebnisText(el.ausgabe, aktuellesPasswort, { effekt });
 
     // Stärke aus der Entropie: Bei zufällig erzeugten Passwörtern ist das
     // die ehrlichste Masszahl (zxcvbn ist für menschengemachte Passwörter gedacht).
@@ -197,16 +207,16 @@ function initialisiere() {
   }
 
   el.neu.addEventListener('click', () => {
-    generieren();
+    generieren({ effekt: true });
     ansagen('Neues Passwort erstellt.');
   });
 
   el.kopieren.addEventListener('click', () => {
-    if (el.ausgabe.classList.contains('ergebnis-leer')) return;
-    kopiereText(el.ausgabe.textContent, el.kopieren);
+    if (!aktuellesPasswort) return;
+    kopiereText(aktuellesPasswort, el.kopieren);
   });
 
-  generieren();
+  generieren({ effekt: true });
 }
 
 initialisiere();
