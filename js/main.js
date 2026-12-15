@@ -215,14 +215,20 @@ export const STUFEN_TEXT = ['Sehr schwach', 'Schwach', 'Mittel', 'Stark', 'Sehr 
 /**
  * Ordnet einer Entropie in Bit eine Stufe von 0 bis 4 zu.
  * Grenzen: unter 30 Bit sehr schwach, unter 45 schwach, unter 60 mittel,
- * unter 80 stark, ab 80 Bit sehr stark.
+ * unter 100 stark, ab 100 Bit sehr stark.
+ *
+ * "Sehr stark" (und damit der Erfolg) gibt es also erst ab 100 Bit – z. B. ab
+ * 16 zufälligen Zeichen aus allen Zeichenarten oder 8 zufälligen Wörtern.
+ * Gerechnet wird mit dem gerundeten Wert, damit Anzeige ("100 Bit") und Stufe
+ * immer zusammenpassen.
  * @param {number} bits
  */
 export function stufeAusBits(bits) {
-  if (bits < 30) return 0;
-  if (bits < 45) return 1;
-  if (bits < 60) return 2;
-  if (bits < 80) return 3;
+  const gerundet = Math.round(bits);
+  if (gerundet < 30) return 0;
+  if (gerundet < 45) return 1;
+  if (gerundet < 60) return 2;
+  if (gerundet < 100) return 3;
   return 4;
 }
 
@@ -401,11 +407,10 @@ function initialisiereTheme() {
   // Umschalter-Zustand setzen: Der Name bleibt immer "Dunkelmodus",
   // aria-pressed sagt, ob er eingeschaltet ist (Standard-Muster für Umschalter).
   // Das Symbol zeigt, wohin ein Klick wechselt: Mond = dunkel, Sonne = hell.
+  // Welches der beiden Pixel-Symbole sichtbar ist, regelt das CSS über aria-pressed.
   function aktualisiereKnopf() {
     if (!knopf) return;
-    const dunkel = istDunkel();
-    knopf.setAttribute('aria-pressed', String(dunkel));
-    knopf.querySelector('.theme-symbol').textContent = dunkel ? '☀' : '☾';
+    knopf.setAttribute('aria-pressed', String(istDunkel()));
   }
 
   aktualisiereKnopf();

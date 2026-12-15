@@ -22,7 +22,11 @@ Wiederholungen, Zeichenfolgen und l33t-Ersetzungen (z. B. `P@ssw0rt`).
   Schweizer Schreibweise und Du-Form. Das mitgelieferte deutsche Sprachpaket
   verwendet „ß“ und die Sie-Form.
 - **Ausgabe:**
-  - Punktzahl 0–4 (`score`) mit Herzen (1–5 Leben),
+  - Punktzahl 0–4 (`score`) mit Herzen (1–5 Leben). **Ausnahme:** zxcvbn
+    vergibt die Höchstnote 4 schon ab 10^10 geschätzten Versuchen (z. B. für
+    12 zufällige Zeichen). Der Passwortinator zeigt „Sehr stark“ erst ab
+    10^16 Versuchen (`MIN_LOG10_SEHR_STARK`, so viel wie 16 zufällige Zeichen),
+    sonst „Stark“ mit dem Tipp „Fast geschafft …“,
   - geschätzte Knackzeit (`crackTimes.offlineSlowHashingXPerSecond`, also ein
     Angreifer mit 10’000 Versuchen pro Sekunde gegen einen gut geschützten,
     langsamen Hash),

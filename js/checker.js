@@ -33,6 +33,14 @@ const LISTE_PFAD = 'data/common-passwords.txt';
 /** Unter dieser Grösse gilt die Passwortliste als Platzhalter. */
 const MIN_LISTENGROESSE = 5000;
 
+/**
+ * «Sehr stark» (und damit der Erfolg) gibt es im Prüfer erst, wenn zxcvbn
+ * mindestens 10^16 Versuche schätzt – so viel wie für ein zufälliges Passwort
+ * mit 16 Zeichen. zxcvbn selbst vergibt die Höchstnote schon ab 10^10 Versuchen,
+ * also z. B. für 12 zufällige Zeichen oder «Tr0ub4dor&3». Das ist uns zu wenig.
+ */
+const MIN_LOG10_SEHR_STARK = 16;
+
 const HIBP_URL = 'https://api.pwnedpasswords.com/range/';
 
 /** So lange (in ms) muss die Eingabe ruhen, bevor automatisch in Datenleaks gesucht wird. */
@@ -470,10 +478,16 @@ function initialisiere() {
     // 1. zxcvbn-Bewertung
     let stufe = null;
     let stufeZxcvbn = null;
+    let knappVorbei = false; // zxcvbn hätte «Sehr stark» gegeben, uns reicht es noch nicht
     if (zxcvbn) {
       const resultat = zxcvbn.check(passwort);
-      stufeZxcvbn = resultat.score;
       stufe = resultat.score;
+      // Höchstnote nur, wenn das Passwort wirklich sehr stark ist (siehe oben)
+      if (stufe === 4 && resultat.guessesLog10 < MIN_LOG10_SEHR_STARK) {
+        stufe = 3;
+        knappVorbei = true;
+      }
+      stufeZxcvbn = stufe;
       el.zeit.textContent = resultat.crackTimes.offlineSlowHashingXPerSecond.display;
       if (resultat.feedback.warning) tipps.push(resultat.feedback.warning);
       tipps.push(...resultat.feedback.suggestions);
@@ -514,6 +528,11 @@ function initialisiere() {
       el.listeInfo.hidden = false;
     } else {
       el.listeInfo.hidden = true;
+    }
+
+    // Ansporn, wenn nur wenig zu «Sehr stark» fehlt
+    if (knappVorbei && stufe === 3) {
+      tipps.push('Fast geschafft: Für «Sehr stark» fehlt nur noch etwas Länge – zum Beispiel ein zusätzliches Wort oder ein paar Zeichen mehr.');
     }
 
     // Eigener Zusatztipp zur Länge

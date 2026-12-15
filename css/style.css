@@ -228,6 +228,17 @@ code, kbd {
   color: var(--erfolg-text);
 }
 
+/* ---------- Pixel-Symbole ----------
+   Eigene kleine Pixel-Grafiken (12 × 12 Pixel, als SVG direkt im HTML),
+   statt Emojis. Sie übernehmen die Textfarbe (currentColor) und sind
+   für Screenreader ausgeblendet (aria-hidden), weil daneben immer Text steht. */
+.pixel-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
 /* ---------- Pixel-Rahmen ----------
    Vier Schatten ohne Unschärfe ergeben einen Rahmen mit "abgeschnittenen"
    Ecken – so sehen Kästen in alten Videospielen aus. */
@@ -317,6 +328,12 @@ input[type="number"] {
 
 .theme-knopf:hover { background: var(--flaeche-2); }
 
+/* Es ist immer nur eines der beiden Symbole sichtbar:
+   im Hellmodus der Mond (Klick = dunkel), im Dunkelmodus die Sonne (Klick = hell) */
+.theme-knopf .symbol-sonne,
+.theme-knopf[aria-pressed="true"] .symbol-mond { display: none; }
+.theme-knopf[aria-pressed="true"] .symbol-sonne { display: block; }
+
 /* ---------- Tabs als Spielmenü ----------
    Vier grosse "Menü-Knöpfe" mit Symbol, Name und kurzem Hinweis,
    damit man sofort sieht, dass es mehrere Bereiche gibt.
@@ -358,9 +375,21 @@ input[type="number"] {
     3px 0 0 var(--rahmen-farbe);
 }
 
+/* Pixel-Symbol im Tab: inaktiv in der Beschriftungsfarbe, aktiv in der Akzentfarbe */
 .tab-symbol {
-  font-size: 1.6rem;
-  line-height: 1.2;
+  display: flex;
+  margin-bottom: 0.2rem;
+  color: var(--beschriftung);
+}
+
+/* In den grossen Tabs etwas grösser: 3 Bildschirmpixel pro Grafik-Pixel */
+.tab-symbol .pixel-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.tabs [role="tab"][aria-selected="true"] .tab-symbol {
+  color: var(--tab-aktiv);
 }
 
 .tab-name {
@@ -765,16 +794,21 @@ input[type="number"] {
 /* Bei "Sehr stark" wird ein Erfolg freigeschaltet (nur Dekoration,
    der Text "Stärke: Sehr stark" steht schon daneben) */
 .staerke[data-stufe="4"]::after {
-  content: "🏆 Erfolg freigeschaltet: Sehr stark!";
-  content: "🏆 Erfolg freigeschaltet: Sehr stark!" / "";
+  content: "Erfolg freigeschaltet: Sehr stark!";
+  content: "Erfolg freigeschaltet: Sehr stark!" / "";
   display: inline-block;
   margin: 0.8rem 3px 3px;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem 0.75rem 0.4rem 2.4rem;
+  /* Pixel-Pokal links im Abzeichen */
+  background-image: url("../img/pokal.svg");
+  background-repeat: no-repeat;
+  background-position: 0.7rem center;
+  background-size: 24px 24px;
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  background: var(--erfolg-flaeche);
+  background-color: var(--erfolg-flaeche);
   color: var(--erfolg-text);
   box-shadow:
     0 -3px 0 var(--erfolg-text),
@@ -822,6 +856,13 @@ input[type="number"] {
 /* Bekanntes, unsicheres Passwort: "Game Over" */
 .hinweis-fehler { --hinweis-farbe: var(--gefahr); }
 .hinweis-fehler::before { content: "Game Over"; content: "Game Over" / ""; }
+
+/* Pixel-Symbol vor dem Titel einer Hinweisbox (z. B. Schloss) */
+.hinweis-titel .pixel-icon {
+  vertical-align: -6px;
+  margin-right: 0.3rem;
+  color: var(--hinweis-farbe);
+}
 
 .hinweis-titel {
   font-weight: 700;
@@ -921,7 +962,7 @@ input[type="number"] {
   .tabs-nav { padding: 0.5rem 0.75rem 0; }
   .tabs { gap: 0.7rem; }
   .tabs [role="tab"] { min-height: 4.75rem; padding: 0.55rem 0.3rem; }
-  .tab-symbol { font-size: 1.35rem; }
+  .tab-symbol .pixel-icon { width: 24px; height: 24px; }
   .tab-name { font-size: 0.9rem; letter-spacing: 0.03em; }
   .tab-hinweis { font-size: 0.72rem; }
   .inhalt { padding: 0.75rem 0.75rem 2rem; }

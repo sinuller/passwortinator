@@ -36,17 +36,19 @@
       </div>
       <!-- Dezenter Umschalter: Standard ist automatisch die Einstellung des Geräts -->
       <button type="button" id="theme-umschalter" class="theme-knopf" aria-pressed="false" aria-label="Dunkelmodus" title="Dunkelmodus ein/aus">
-        <span class="theme-symbol" aria-hidden="true">☾</span>
+        <!-- Das Symbol zeigt, wohin ein Klick wechselt: Mond = dunkel, Sonne = hell -->
+        <svg class="pixel-icon symbol-mond" viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h4v1H4zM2 1h4v1H2zM1 2h4v1H1zM1 3h3v1H1zM0 4h4v1H0zM0 5h4v1H0zM0 6h4v1H0zM0 7h4v1H0zM1 8h3v1H1zM1 9h4v1H1zM2 10h4v1H2zM4 11h4v1H4z"/></svg>
+        <svg class="pixel-icon symbol-sonne" viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h2v1H5zM1 1h1v1H1zM5 1h2v1H5zM10 1h1v1H10zM2 2h1v1H2zM9 2h1v1H9zM4 3h4v1H4zM3 4h6v1H3zM0 5h2v1H0zM3 5h6v1H3zM10 5h2v1H10zM0 6h2v1H0zM3 6h6v1H3zM10 6h2v1H10zM3 7h6v1H3zM4 8h4v1H4zM2 9h1v1H2zM9 9h1v1H9zM1 10h1v1H1zM5 10h2v1H5zM10 10h1v1H10zM5 11h2v1H5z"/></svg>
       </button>
     </div>
 
     <!-- Navigation über Tabs (ARIA-Tab-Muster, mit Pfeiltasten bedienbar) -->
     <nav class="tabs-nav" aria-label="Bereiche">
       <div class="tabs" role="tablist" aria-label="Bereiche des Passwortinators">
-        <button type="button" role="tab" id="tab-passwort" aria-controls="panel-passwort" aria-selected="true"><span class="tab-symbol" aria-hidden="true">🔑</span> <span class="tab-name">Passwort</span> <span class="tab-hinweis">neu erstellen</span></button>
-        <button type="button" role="tab" id="tab-passphrase" aria-controls="panel-passphrase" aria-selected="false" tabindex="-1"><span class="tab-symbol" aria-hidden="true">📝</span> <span class="tab-name">Passphrase</span> <span class="tab-hinweis">aus Wörtern</span></button>
-        <button type="button" role="tab" id="tab-pin" aria-controls="panel-pin" aria-selected="false" tabindex="-1"><span class="tab-symbol" aria-hidden="true">🔢</span> <span class="tab-name">PIN</span> <span class="tab-hinweis">nur Ziffern</span></button>
-        <button type="button" role="tab" id="tab-pruefen" aria-controls="panel-pruefen" aria-selected="false" tabindex="-1"><span class="tab-symbol" aria-hidden="true">🔍</span> <span class="tab-name">Prüfen</span> <span class="tab-hinweis">Passwort testen</span></button>
+        <button type="button" role="tab" id="tab-passwort" aria-controls="panel-passwort" aria-selected="true"><span class="tab-symbol"><svg class="pixel-icon" viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M1 3h4v1H1zM0 4h6v1H0zM0 5h2v1H0zM4 5h8v1H4zM0 6h2v1H0zM4 6h8v1H4zM0 7h6v1H0zM8 7h2v1H8zM11 7h1v1H11zM1 8h4v1H1zM8 8h2v1H8zM11 8h1v1H11z"/></svg></span> <span class="tab-name">Passwort</span> <span class="tab-hinweis">neu erstellen</span></button>
+        <button type="button" role="tab" id="tab-passphrase" aria-controls="panel-passphrase" aria-selected="false" tabindex="-1"><span class="tab-symbol"><svg class="pixel-icon" viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M1 1h10v1H1zM0 2h1v1H0zM11 2h1v1H11zM0 3h1v1H0zM2 3h3v1H2zM6 3h4v1H6zM11 3h1v1H11zM0 4h1v1H0zM11 4h1v1H11zM0 5h1v1H0zM2 5h4v1H2zM7 5h3v1H7zM11 5h1v1H11zM0 6h1v1H0zM11 6h1v1H11zM1 7h10v1H1zM2 8h2v1H2zM2 9h1v1H2z"/></svg></span> <span class="tab-name">Passphrase</span> <span class="tab-hinweis">aus Wörtern</span></button>
+        <button type="button" role="tab" id="tab-pin" aria-controls="panel-pin" aria-selected="false" tabindex="-1"><span class="tab-symbol"><svg class="pixel-icon" viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h2v1H1zM5 0h2v1H5zM9 0h2v1H9zM1 1h2v1H1zM5 1h2v1H5zM9 1h2v1H9zM1 3h2v1H1zM5 3h2v1H5zM9 3h2v1H9zM1 4h2v1H1zM5 4h2v1H5zM9 4h2v1H9zM1 6h2v1H1zM5 6h2v1H5zM9 6h2v1H9zM1 7h2v1H1zM5 7h2v1H5zM9 7h2v1H9zM5 9h2v1H5zM5 10h2v1H5z"/></svg></span> <span class="tab-name">PIN</span> <span class="tab-hinweis">nur Ziffern</span></button>
+        <button type="button" role="tab" id="tab-pruefen" aria-controls="panel-pruefen" aria-selected="false" tabindex="-1"><span class="tab-symbol"><svg class="pixel-icon" viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h6v1H1zM0 2h2v1H0zM6 2h2v1H6zM0 3h2v1H0zM6 3h2v1H6zM0 4h2v1H0zM6 4h2v1H6zM0 5h2v1H0zM6 5h2v1H6zM1 6h6v1H1zM2 7h4v1H2zM7 7h2v1H7zM7 8h3v1H7zM8 9h3v1H8zM9 10h3v1H9zM10 11h2v1H10z"/></svg></span> <span class="tab-name">Prüfen</span> <span class="tab-hinweis">Passwort testen</span></button>
       </div>
     </nav>
   </header>
@@ -229,7 +231,7 @@
       <h2>Passwort prüfen</h2>
 
       <div class="hinweis hinweis-erfolg">
-        <p class="hinweis-titel">🔒 Dein Passwort verlässt dein Gerät nicht</p>
+        <p class="hinweis-titel"><svg class="pixel-icon" viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h6v1H3zM2 1h2v1H2zM8 1h2v1H8zM2 2h1v1H2zM9 2h1v1H9zM2 3h1v1H2zM9 3h1v1H9zM2 4h1v1H2zM9 4h1v1H9zM1 5h10v1H1zM1 6h10v1H1zM1 7h4v1H1zM7 7h4v1H7zM1 8h4v1H1zM7 8h4v1H7zM1 9h4v1H1zM7 9h4v1H7zM1 10h10v1H1zM1 11h10v1H1z"/></svg> Dein Passwort verlässt dein Gerät nicht</p>
         <p>
           Die Bewertung läuft in deinem Browser, nichts wird gespeichert. Für die Suche in
           Datenleaks wird automatisch nur ein kleiner Teil eines «Fingerabdrucks» (Hash)

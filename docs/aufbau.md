@@ -7,8 +7,9 @@ lädt die Dateien so, wie sie im Repository liegen.
 
 ```
 /
-├── index.html            Einzige HTML-Seite mit allen fünf Tabs
+├── index.html            Einzige HTML-Seite mit allen vier Tabs
 ├── favicon.svg           Symbol im Browser-Tab (Pixel-Herz)
+├── img/pokal.svg         Pixel-Pokal für „Erfolg freigeschaltet“
 ├── css/style.css         Gesamtes Layout im Retro-Game-Stil, Hell-/Dunkelmodus
 ├── js/
 │   ├── main.js           Gemeinsame Funktionen, Tabs, Theme
@@ -72,7 +73,7 @@ zu machen.
 - **Titel** in Grossbuchstaben mit hartem, versetztem Schatten, darunter
   „Press Start“ (blinkt beim Laden nur kurz und bleibt dann stehen).
 - **Tabs als Spielmenü:** Vier grosse Menü-Knöpfe (Passwort, Passphrase, PIN,
-  Prüfen) mit Symbol und kurzem Hinweis. Der aktive Knopf ist hervorgehoben und
+  Prüfen) mit Pixel-Symbol und kurzem Hinweis. Der aktive Knopf ist hervorgehoben und
   mit ▶ markiert (nicht nur mit Farbe).
 - **Würfeln:** Beim Generieren werden die Zeichen kurz „gewürfelt“ und bleiben
   dann von links nach rechts stehen – wie bei einem Spielautomaten. Die
@@ -84,7 +85,16 @@ zu machen.
   zweite Aktion; sie „sinken“ beim Drücken ein.
 - **Stärke = Leben:** 1 bis 5 Pixel-Herzen (Stufe 0–4). Die Herzen sind reine
   Dekoration (`aria-hidden`), der Text „Stärke: …“ sagt dasselbe in Worten.
-- **Erfolg:** Bei „Sehr stark“ erscheint „🏆 Erfolg freigeschaltet“.
+- **Erfolg:** Bei „Sehr stark“ erscheint „Erfolg freigeschaltet“ mit einem
+  Pixel-Pokal. Das gibt es bewusst nur bei wirklich starken Passwörtern: im
+  Generator ab 100 Bit (z. B. 16 Zeichen), im Prüfer ab 10^16 geschätzten
+  Versuchen (siehe [`entropie.md`](entropie.md) und
+  [`leak-pruefung.md`](leak-pruefung.md)).
+- **Pixel-Symbole statt Emojis:** Schlüssel, Sprechblase, Ziffernblock, Lupe,
+  Schloss, Mond/Sonne und Pokal sind eigene Grafiken aus 12 × 12 Pixeln
+  (SVG direkt im HTML, Farbe über `currentColor`). Sie sind für Screenreader
+  ausgeblendet, weil daneben immer ein Text steht. Emojis sehen auf jedem
+  Gerät anders aus und passen nicht zum Retro-Stil.
 - **Game Over:** Ein bekanntes, unsicheres Passwort im Prüfer bekommt einen
   roten Kasten mit der Beschriftung „Game Over“. Weitere Kästen: Info, OK, Achtung.
 - **Lesbarkeit:** Die Monospace-Schrift des Systems (keine externen Schriften).

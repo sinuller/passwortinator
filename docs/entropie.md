@@ -65,16 +65,21 @@ die PINs weg, die Angreifer zuerst ausprobieren.
 ## Stufen der Stärkeanzeige
 
 Die Generatoren ordnen die Entropie fünf Stufen zu (`stufeAusBits()` in
-`js/main.js`). Die Stufen entsprechen der Punktzahl 0–4 von zxcvbn im Prüfer:
+`js/main.js`). Die Stufen entsprechen der Punktzahl 0–4 im Prüfer
+(siehe [`leak-pruefung.md`](leak-pruefung.md)):
 
 | Entropie | Stufe | Anzeige |
 |---|---|---|
 | unter 30 Bit | 0 | Sehr schwach |
 | 30 bis unter 45 Bit | 1 | Schwach |
 | 45 bis unter 60 Bit | 2 | Mittel |
-| 60 bis unter 80 Bit | 3 | Stark |
-| ab 80 Bit | 4 | Sehr stark |
+| 60 bis unter 100 Bit | 3 | Stark |
+| ab 100 Bit | 4 | Sehr stark |
 
 Die Grenzen sind bewusst einfach gewählt: Ab etwa 60 Bit ist ein zufälliges
-Passwort gegen Online-Angriffe und gängige Offline-Angriffe gut geschützt,
-ab 80 Bit auch gegen sehr starke Angreifer.
+Passwort gegen Online-Angriffe und gängige Offline-Angriffe gut geschützt.
+„Sehr stark“ (und damit der Erfolg „Erfolg freigeschaltet“) gibt es erst ab
+100 Bit – das sind z. B. 16 zufällige Zeichen aus allen Zeichenarten
+(104 Bit) oder 8 zufällige Wörter aus der deutschen Liste (100 Bit).
+12 Zeichen (78 Bit) sind „Stark“, aber noch nicht „Sehr stark“.
+Verglichen wird der gerundete Wert, damit Anzeige und Stufe zusammenpassen.
