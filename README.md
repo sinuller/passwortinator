@@ -26,8 +26,9 @@ _Screenshot folgt._
 | **Prüfen** | Stärkebewertung mit zxcvbn-ts (Punktzahl 0–4, geschätzte Knackzeit, Tipps auf Deutsch). Abgleich mit rund 140'000 häufigen Passwörtern (weltweit, Deutsch, Französisch, Chinesisch und 27 weitere Sprachen sowie eine Datenleak-Liste). Sobald man kurz nicht mehr tippt, wird automatisch geprüft, ob das Passwort in bekannten Datenleaks vorkommt (Have I Been Pwned, mit k-Anonymität). Treffer stufen die Bewertung auf «Sehr schwach» herunter. |
 | **Tipps** | Einfache Tipps zu langen Passwörtern, Wiederverwendung, Passwort-Managern, Zwei-Faktor-Authentifizierung und sicheren PINs. |
 
-**Design:** Die Seite sieht aus wie ein Terminal-Fenster (Kommandozeile), mit ein
-paar Anleihen bei alten Videospielen – Details in [`docs/aufbau.md`](docs/aufbau.md#design-terminal).
+**Design:** Die Seite sieht aus wie ein altes Videospiel („Passwortinator 3000“):
+Pixel-Rahmen, die Stärke als Herzen (Leben) und ein Erfolg bei sehr starken
+Passwörtern – Details in [`docs/aufbau.md`](docs/aufbau.md#design-retro-game).
 
 Ausserdem: Hell- und Dunkelmodus, auf Handy, Tablet und Desktop nutzbar,
 vollständig mit der Tastatur bedienbar.

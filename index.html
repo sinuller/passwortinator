@@ -12,10 +12,10 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Passwortinator: Sichere Passwörter, Passphrasen und PINs direkt im Browser erzeugen und Passwörter prüfen. Kein Tracking, nichts wird gespeichert.">
   <meta name="color-scheme" content="light dark">
-  <!-- Farbe der Browserleiste auf dem Handy (passend zum Terminal-Fenster) -->
-  <meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c100d" media="(prefers-color-scheme: dark)">
-  <title>Passwortinator – Passwort Generator</title>
+  <!-- Farbe der Browserleiste auf dem Handy (passend zum Hintergrund) -->
+  <meta name="theme-color" content="#dff1ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f0f2d" media="(prefers-color-scheme: dark)">
+  <title>Passwortinator 3000 – Passwort Generator</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <!-- Alle Skripte sind ES-Module und werden automatisch erst nach dem HTML ausgeführt -->
@@ -28,33 +28,26 @@
 <body>
   <a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
 
-  <!-- Die ganze Seite steckt in einem "Terminal-Fenster" -->
-  <div class="terminal">
-    <!-- Titelleiste des Fensters (nur Dekoration) mit dem Hell-/Dunkel-Umschalter -->
-    <div class="titelleiste">
-      <span class="fensterknoepfe" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="fenstertitel" aria-hidden="true">gast@passwortinator: ~</span>
+  <header class="kopf">
+    <div class="kopf-innen">
+      <div class="logo">
+        <h1>Passwortinator <span class="titel-zahl">3000</span></h1>
+        <p class="untertitel"><span class="press-start" aria-hidden="true">Press Start · </span>Passwort Generator</p>
+      </div>
       <!-- Dezenter Umschalter: Standard ist automatisch die Einstellung des Geräts -->
       <button type="button" id="theme-umschalter" class="theme-knopf" aria-pressed="false" aria-label="Dunkelmodus" title="Dunkelmodus ein/aus">
         <span class="theme-symbol" aria-hidden="true">☾</span>
       </button>
     </div>
 
-  <header class="kopf">
-    <p class="befehlszeile" aria-hidden="true"><span class="prompt">gast@passwortinator</span>:<span class="pfad">~</span>$ ./passwortinator</p>
-    <div class="logo">
-      <h1>Passwortinator</h1>
-      <p class="untertitel"><span class="tippen">Passwort Generator</span></p>
-    </div>
-
     <!-- Navigation über Tabs (ARIA-Tab-Muster, mit Pfeiltasten bedienbar) -->
     <nav class="tabs-nav" aria-label="Bereiche">
       <div class="tabs" role="tablist" aria-label="Bereiche des Passwortinators">
-        <button type="button" role="tab" id="tab-passwort" aria-controls="panel-passwort" aria-selected="true"><span class="tab-nr" aria-hidden="true">1</span>Passwort</button>
-        <button type="button" role="tab" id="tab-passphrase" aria-controls="panel-passphrase" aria-selected="false" tabindex="-1"><span class="tab-nr" aria-hidden="true">2</span>Passphrase</button>
-        <button type="button" role="tab" id="tab-pin" aria-controls="panel-pin" aria-selected="false" tabindex="-1"><span class="tab-nr" aria-hidden="true">3</span>PIN</button>
-        <button type="button" role="tab" id="tab-pruefen" aria-controls="panel-pruefen" aria-selected="false" tabindex="-1"><span class="tab-nr" aria-hidden="true">4</span>Prüfen</button>
-        <button type="button" role="tab" id="tab-tipps" aria-controls="panel-tipps" aria-selected="false" tabindex="-1"><span class="tab-nr" aria-hidden="true">5</span>Tipps</button>
+        <button type="button" role="tab" id="tab-passwort" aria-controls="panel-passwort" aria-selected="true">Passwort</button>
+        <button type="button" role="tab" id="tab-passphrase" aria-controls="panel-passphrase" aria-selected="false" tabindex="-1">Passphrase</button>
+        <button type="button" role="tab" id="tab-pin" aria-controls="panel-pin" aria-selected="false" tabindex="-1">PIN</button>
+        <button type="button" role="tab" id="tab-pruefen" aria-controls="panel-pruefen" aria-selected="false" tabindex="-1">Prüfen</button>
+        <button type="button" role="tab" id="tab-tipps" aria-controls="panel-tipps" aria-selected="false" tabindex="-1">Tipps</button>
       </div>
     </nav>
   </header>
@@ -73,7 +66,8 @@
       <div id="pw-ausgabe" class="ergebnis" aria-labelledby="pw-ausgabe-titel"></div>
 
       <div class="staerke" id="pw-staerke">
-        <div class="staerke-balken" aria-hidden="true"><span></span></div>
+        <!-- Stärke als Leben (Herzen) wie in einem Videospiel; der Text darunter sagt dasselbe in Worten -->
+        <div class="staerke-herzen" aria-hidden="true"></div>
         <p class="staerke-text"></p>
       </div>
       <p class="kennwert" id="pw-kennwert"></p>
@@ -125,7 +119,8 @@
       <div id="pp-ausgabe" class="ergebnis ergebnis-leer" aria-labelledby="pp-ausgabe-titel">Wortliste wird geladen …</div>
 
       <div class="staerke" id="pp-staerke">
-        <div class="staerke-balken" aria-hidden="true"><span></span></div>
+        <!-- Stärke als Leben (Herzen) wie in einem Videospiel; der Text darunter sagt dasselbe in Worten -->
+        <div class="staerke-herzen" aria-hidden="true"></div>
         <p class="staerke-text"></p>
       </div>
       <p class="kennwert" id="pp-kennwert"></p>
@@ -255,7 +250,8 @@
 
       <div id="pr-ergebnis" class="ergebnis-block" hidden>
         <div class="staerke" id="pr-staerke">
-          <div class="staerke-balken" aria-hidden="true"><span></span></div>
+          <!-- Stärke als Leben (Herzen) wie in einem Videospiel; der Text darunter sagt dasselbe in Worten -->
+          <div class="staerke-herzen" aria-hidden="true"></div>
           <p class="staerke-text" aria-live="polite"></p>
         </div>
         <p class="kennwert">Punktzahl: <strong id="pr-punkte"></strong> von 4</p>
@@ -404,7 +400,6 @@
       MIT-Lizenz · Eine Projektarbeit von Diar, Lars und Linus
     </p>
   </footer>
-  </div>
 
   <!-- Unsichtbarer Bereich für Ansagen an Screenreader (z. B. "Kopiert") -->
   <div id="ansage" class="nur-screenreader" aria-live="polite" aria-atomic="true"></div>

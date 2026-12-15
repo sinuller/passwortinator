@@ -4,7 +4,7 @@
  * Enthält:
  *  - sichere Zufallsfunktionen (nur crypto.getRandomValues, mit Rejection Sampling)
  *  - Kopieren in die Zwischenablage mit kurzer Bestätigung
- *  - Stärkeanzeige (Balken + Text)
+ *  - Stärkeanzeige (Herzen + Text)
  *  - Tab-Navigation (Tastatur, ARIA, Adresse mit #anker)
  *  - Hell-/Dunkelmodus
  *
@@ -99,59 +99,6 @@ export function ansagen(text) {
 }
 
 /* =========================================================
-   2b. Ergebnis anzeigen (mit "Durchrattern" wie im Terminal)
-   ========================================================= */
-
-const BEWEGUNG_REDUZIERT = window.matchMedia('(prefers-reduced-motion: reduce)');
-const laufendeEffekte = new WeakMap(); // Element -> laufender Intervall-Timer
-
-/**
- * Schreibt ein Ergebnis (Passwort, Passphrase, PIN) in ein Element.
- * Mit { effekt: true } "rattern" die Zeichen kurz durch und bleiben dann
- * von links nach rechts stehen – wie in einem Terminal aus einem Film.
- * Der Effekt dauert höchstens etwa 0.8 Sekunden und entfällt, wenn im
- * Betriebssystem "Bewegung reduzieren" eingeschaltet ist.
- *
- * Wichtig: Während des Effekts steht im Element kurz zufälliger Text.
- * Zum Kopieren deshalb immer den echten Wert verwenden, nicht textContent.
- *
- * @param {HTMLElement} element
- * @param {string} text
- * @param {{effekt?: boolean}} [optionen]
- */
-export function zeigeErgebnisText(element, text, { effekt = false } = {}) {
-  clearInterval(laufendeEffekte.get(element));
-  laufendeEffekte.delete(element);
-  element.textContent = text;
-
-  if (!effekt || BEWEGUNG_REDUZIERT.matches) return;
-  const zeichen = Array.from(text);
-  // Zufällige Zwischenzeichen stammen aus dem Ergebnis selbst
-  // (bei einer PIN also nur Ziffern). Leerzeichen bleiben stehen.
-  const vorrat = zeichen.filter((z) => z.trim() !== '');
-  if (vorrat.length === 0) return;
-
-  let schritt = 0;
-  const timer = setInterval(() => {
-    schritt++;
-    let fertig = true;
-    const anzeige = zeichen.map((z, i) => {
-      const ende = 3 + Math.floor((i * 18) / zeichen.length);
-      if (schritt >= ende || z.trim() === '') return z;
-      fertig = false;
-      return zufallsElement(vorrat);
-    });
-    element.textContent = anzeige.join('');
-    if (fertig) {
-      clearInterval(timer);
-      laufendeEffekte.delete(element);
-      element.textContent = text;
-    }
-  }, 35);
-  laufendeEffekte.set(element, timer);
-}
-
-/* =========================================================
    3. Kopieren in die Zwischenablage
    ========================================================= */
 
@@ -226,10 +173,17 @@ export function stufeAusBits(bits) {
   return 4;
 }
 
+/** Anzahl Herzen in der Stärkeanzeige (eines pro Stufe 0–4). */
+const ANZAHL_HERZEN = 5;
+
 /**
- * Aktualisiert eine Stärkeanzeige.
+ * Aktualisiert eine Stärkeanzeige im Videospiel-Stil.
  * Erwartete Struktur:
- *   <div class="staerke"><div class="staerke-balken"><span></span></div><p class="staerke-text"></p></div>
+ *   <div class="staerke"><div class="staerke-herzen"></div><p class="staerke-text"></p></div>
+ *
+ * Die Stärke wird als "Leben" gezeigt: Stufe 0 = 1 volles Herz, Stufe 4 = 5 volle Herzen.
+ * Die Herzen sind nur Dekoration (aria-hidden); der Text sagt dasselbe in Worten.
+ * Bei Stufe 4 blendet das CSS zusätzlich einen "Erfolg" ein.
  *
  * @param {HTMLElement} element  das .staerke-Element
  * @param {number|null} stufe    0–4, oder null zum Zurücksetzen
@@ -237,19 +191,30 @@ export function stufeAusBits(bits) {
  */
 export function zeigeStaerke(element, stufe, zusatz = '') {
   if (!element) return;
-  const balken = element.querySelector('.staerke-balken span');
+  const herzen = element.querySelector('.staerke-herzen');
   const text = element.querySelector('.staerke-text');
+
+  // Die fünf Herzen beim ersten Aufruf anlegen
+  if (herzen && herzen.children.length === 0) {
+    for (let i = 0; i < ANZAHL_HERZEN; i++) {
+      const herz = document.createElement('span');
+      herz.className = 'herz';
+      herzen.append(herz);
+    }
+  }
 
   if (stufe === null || stufe === undefined) {
     element.removeAttribute('data-stufe');
-    balken.style.width = '0';
     text.textContent = '';
     return;
   }
 
   element.dataset.stufe = String(stufe);
-  // Auch Stufe 0 bekommt einen kleinen sichtbaren Balken
-  balken.style.width = `${(stufe + 1) * 20}%`;
+  if (herzen) {
+    Array.from(herzen.children).forEach((herz, i) => {
+      herz.classList.toggle('voll', i <= stufe);
+    });
+  }
 
   text.textContent = '';
   const fett = document.createElement('strong');

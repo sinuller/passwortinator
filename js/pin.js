@@ -11,7 +11,7 @@
  *  - eine kleine Liste besonders häufiger PINs
  */
 
-import { zufallsIndex, kopiereText, formatiereZahl, ansagen, zeigeErgebnisText } from './main.js';
+import { zufallsIndex, kopiereText, formatiereZahl, ansagen } from './main.js';
 
 export const MIN_LAENGE = 4;
 export const MAX_LAENGE = 12;
@@ -150,9 +150,7 @@ function initialisiere() {
 
   let aktuellePins = [];
 
-  /** @param {{effekt?: boolean}|Event} [einstellung] effekt: true = Ziffern "rattern" kurz durch */
-  function generieren(einstellung) {
-    const effekt = einstellung?.effekt === true;
+  function generieren() {
     const laenge = Number(el.laenge.value);
     const anzahl = Number(el.anzahl.value);
     el.laengeWert.textContent = String(laenge);
@@ -161,10 +159,10 @@ function initialisiere() {
     aktuellePins = erzeugePins(laenge, anzahl);
 
     // Anzeige: eine PIN direkt, mehrere als Liste
-    zeigeErgebnisText(el.ausgabe, '');
+    el.ausgabe.textContent = '';
     if (anzahl === 1) {
       el.titel.textContent = 'Deine neue PIN';
-      zeigeErgebnisText(el.ausgabe, aktuellePins[0], { effekt });
+      el.ausgabe.textContent = aktuellePins[0];
     } else {
       el.titel.textContent = 'Deine neuen PINs';
       const liste = document.createElement('ul');
@@ -186,7 +184,7 @@ function initialisiere() {
   el.anzahl.addEventListener('input', generieren);
 
   el.neu.addEventListener('click', () => {
-    generieren({ effekt: true });
+    generieren();
     ansagen(aktuellePins.length === 1 ? 'Neue PIN erstellt.' : 'Neue PINs erstellt.');
   });
 

@@ -8,8 +8,8 @@ lädt die Dateien so, wie sie im Repository liegen.
 ```
 /
 ├── index.html            Einzige HTML-Seite mit allen fünf Tabs
-├── favicon.svg           Symbol im Browser-Tab (Terminal-Zeichen >_)
-├── css/style.css         Gesamtes Layout im Terminal-Design, Hell-/Dunkelmodus
+├── favicon.svg           Symbol im Browser-Tab (Pixel-Herz)
+├── css/style.css         Gesamtes Layout im Retro-Game-Stil, Hell-/Dunkelmodus
 ├── js/
 │   ├── main.js           Gemeinsame Funktionen, Tabs, Theme
 │   ├── generator.js      Passwort-Generator
@@ -43,8 +43,7 @@ checker.js ───┘
 | `zufallsIndex(max)` | Sichere Zufallszahl 0 … max-1 (Rejection Sampling, siehe [generatoren.md](generatoren.md)) |
 | `zufallsElement(liste)`, `mischen(liste)` | Zufälliges Element bzw. Fisher-Yates-Mischen |
 | `kopiereText(text, knopf)` | Kopieren in die Zwischenablage mit „Kopiert ✓“ am Knopf |
-| `zeigeErgebnisText(element, text, {effekt})` | Zeigt ein Ergebnis an; mit `effekt: true` „rattern“ die Zeichen kurz durch (höchstens ca. 0.8 s, entfällt bei „Bewegung reduzieren“). Kopiert wird immer der echte Wert, nie der Text während des Effekts. |
-| `zeigeStaerke(element, stufe, zusatz)` | Stärkebalken (Stufe 0–4) mit Text |
+| `zeigeStaerke(element, stufe, zusatz)` | Stärkeanzeige als Herzen (Stufe 0–4 = 1–5 Herzen) mit Text |
 | `stufeAusBits(bits)` | Ordnet einer Entropie eine Stufe zu (siehe [entropie.md](entropie.md)) |
 | `formatiereZahl(zahl)` | Schweizer Zahlenformat (1’000’000) |
 | `ansagen(text)` | Meldung für Screenreader über eine `aria-live`-Region |
@@ -63,41 +62,37 @@ Hell-/Dunkelmodus ein.
   `passphrase.js` und `checker.js` nutzen es, um ihre Daten erst beim ersten Öffnen
   des Tabs zu laden (die Seite startet dadurch schneller).
 
-## Design: Terminal
+## Design: Retro-Game
 
-Die Seite sieht aus wie ein Terminal-Fenster (Kommandozeile), mit ein paar
-Anleihen bei alten Videospielen.
+Der „Passwortinator 3000“ sieht aus wie ein altes Videospiel. Die Spiel-Ideen
+sollen helfen, sich gute Passwörter zu merken – ohne die Bedienung schwieriger
+zu machen.
 
-- **Fenster:** Titelleiste mit drei Fenster-Knöpfen (nur Dekoration), darin rechts
-  der Hell-/Dunkel-Umschalter. Darunter eine Befehlszeile, der Titel mit
-  Pixel-Schatten und ein Untertitel, der beim Laden „eingetippt“ wird.
-- **Tabs** wie die Leiste eines Terminal-Programms (`[1] Passwort` …), der aktive
-  Tab ist ausgefüllt.
-- **Überschriften und Texte** mit Zeichen davor: `$` für Überschriften, `#` für
-  Einleitungen (wie ein Kommentar), `>` vor Ergebnissen, `##` für Zwischentitel.
-  Diese Zeichen kommen aus dem CSS (`content: "$ " / ""`) und werden von
+- **Titel** in Grossbuchstaben mit hartem, versetztem Schatten, darunter
+  „Press Start“ (blinkt beim Laden nur kurz und bleibt dann stehen).
+- **Tabs als Spielmenü:** Der aktive Tab ist mit ▶ markiert (nicht nur mit Farbe).
+- **Pixel-Rahmen:** Kästen, Felder und Knöpfe haben eckige Rahmen mit
+  „abgeschnittenen“ Ecken. Sie entstehen aus vier Schatten ohne Unschärfe
+  (`box-shadow`); im Windows-Kontrastdesign werden stattdessen echte Rahmen gezeigt.
+- **Knöpfe als Spiel-Tasten:** rot für die Hauptaktion (mit ▶), blau für die
+  zweite Aktion; sie „sinken“ beim Drücken ein.
+- **Stärke = Leben:** 1 bis 5 Pixel-Herzen (Stufe 0–4). Die Herzen sind reine
+  Dekoration (`aria-hidden`), der Text „Stärke: …“ sagt dasselbe in Worten.
+- **Erfolg:** Bei „Sehr stark“ erscheint „🏆 Erfolg freigeschaltet“.
+- **Game Over:** Ein bekanntes, unsicheres Passwort im Prüfer bekommt einen
+  roten Kasten mit der Beschriftung „Game Over“. Weitere Kästen: Info, OK, Achtung.
+- **Lesbarkeit:** Die Monospace-Schrift des Systems (keine externen Schriften).
+  Nur Titel, Beschriftungen und Knöpfe stehen in Grossbuchstaben, längere Texte
+  normal. Zeichen wie ▶ kommen aus dem CSS (`content: "▶" / ""`) und werden von
   Screenreadern nicht vorgelesen.
-- **Ergebnis** mit blinkendem Block-Cursor, der nicht mitkopiert wird.
-- **Knöpfe** eckig mit hartem Pixel-Schatten, sie „drücken sich ein“; Hauptknöpfe
-  haben ein Start-Dreieck ▶ wie in einem Spiel.
-- **Stärkeanzeige** als Leiste mit 10 Segmenten (wie eine Lebensleiste), bei der
-  höchsten Stufe steht „★ MAX“.
-- **Hinweise** als Kästen mit Beschriftung im Rahmen: INFO, OK, WARNUNG, ALARM.
-- **Einstellungen** in einem Kasten mit Doppellinie, Kontrollkästchen eckig
-  (`[■]`), Schieberegler mit gestrichelter Spur.
-- **Lesbarkeit:** Durchgehend die Monospace-Schrift des Systems (keine externen
-  Schriften). Leuchten und feine Bildschirm-Zeilen gibt es nur im Dunkelmodus und
-  nur sehr schwach; bei „Mehr Kontrast“ und im Windows-Kontrastdesign fallen sie
-  weg.
-- **Handy:** Unter 36rem Breite füllt das Fenster den ganzen Bildschirm, die Tabs
-  stehen zu dritt in einer Zeile, Knöpfe werden breiter.
+- **Handy:** Die Tabs stehen zu dritt in einer Zeile, die Knöpfe werden breiter.
 
 ## Hell-/Dunkelmodus
 
 - Standard ist die Einstellung des Betriebssystems (`prefers-color-scheme`).
 - Der Knopf „Dunkelmodus“ setzt `data-theme="dark"` bzw. `"light"` auf `<html>`.
   Die Wahl wird als einzige Einstellung im `localStorage` gespeichert.
-- Dunkel ist das klassische grüne Terminal, hell ein „Papier-Terminal“ mit dunkelgrüner Schrift.
+- Dunkel ist das „Nacht-Level“ (Dunkelblau mit gelbem Titel), hell das „Tag-Level“ (Himmelblau mit rotem Titel).
 - Alle Farben sind CSS-Variablen in `css/style.css`. Die Kontraste erfüllen
   mindestens WCAG AA.
 

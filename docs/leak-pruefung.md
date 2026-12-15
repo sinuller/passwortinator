@@ -22,7 +22,7 @@ Wiederholungen, Zeichenfolgen und l33t-Ersetzungen (z. B. `P@ssw0rt`).
   Schweizer Schreibweise und Du-Form. Das mitgelieferte deutsche Sprachpaket
   verwendet „ß“ und die Sie-Form.
 - **Ausgabe:**
-  - Punktzahl 0–4 (`score`) mit Stärkebalken,
+  - Punktzahl 0–4 (`score`) mit Herzen (1–5 Leben),
   - geschätzte Knackzeit (`crackTimes.offlineSlowHashingXPerSecond`, also ein
     Angreifer mit 10’000 Versuchen pro Sekunde gegen einen gut geschützten,
     langsamen Hash),
