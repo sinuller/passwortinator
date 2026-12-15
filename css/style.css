@@ -1,97 +1,123 @@
 /* =========================================================
-   Passwortinator – Stylesheet
-   Schlichte Grundversion: helles und dunkles Farbschema,
-   responsive Layout, gut sichtbarer Tastaturfokus.
+   Passwortinator – Stylesheet im Terminal-Design
+
+   Idee: Die ganze Seite sieht aus wie ein Terminal-Fenster
+   (Kommandozeile). Dazu ein paar Anleihen bei alten
+   Videospielen: Pixel-Schatten bei Knöpfen und Titel,
+   Stärkeanzeige in Segmenten wie eine Lebensleiste.
+
+   Damit es trotzdem gut bedienbar bleibt:
+   - Echte, gut lesbare Beschriftungen auf Deutsch, keine Befehle.
+   - Glühen und Bildschirm-Zeilen nur sehr schwach und nur im Dunkelmodus.
+   - Kontraste mindestens WCAG AA, grosse Klickflächen.
+   - Animationen (Cursor, Tippen) entfallen bei "Bewegung reduzieren".
+
    Es werden keine externen Schriften geladen (Systemschriften).
    ========================================================= */
 
-/* ---------- Farben: Hellmodus (Standard) ---------- */
+/* ---------- Farben: Hellmodus (Standard) – "Papier-Terminal" ---------- */
 :root {
-  --hintergrund: #f4f6fa;
-  --flaeche: #ffffff;
-  --flaeche-2: #eef2f8;
-  --text: #1a1f2b;
-  --text-leise: #485266;
-  --rand: #c9d1de;
-  --primaer: #1d4ed8;
-  --primaer-hover: #1e40af;
-  --primaer-text: #ffffff;
-  --fokus: #b45309;
-  --erfolg: #166534;
-  --erfolg-flaeche: #e7f6ec;
-  --warnung: #8a4b00;
-  --warnung-flaeche: #fff4dc;
-  --gefahr: #b91c1c;
-  --gefahr-flaeche: #fdeaea;
-  --info-flaeche: #e8effd;
+  --seite: #d6d9d1;          /* "Schreibtisch" hinter dem Fenster */
+  --flaeche: #fbfaf5;        /* Fensterinhalt */
+  --flaeche-2: #f0eee5;      /* leicht abgesetzte Flächen */
+  --leiste: #e4e1d6;         /* Titel-, Tab- und Statusleiste */
+  --fensterrand: #b9bcb0;
+  --text: #17251b;
+  --text-leise: #4a5a4f;
+  --rand: #c3c6b8;
+  --akzent: #0b7a35;         /* "Terminal-Grün" */
+  --akzent-hover: #075c27;
+  --akzent-text: #ffffff;
+  --akzent-flaeche: rgba(11, 122, 53, 0.1);
+  --titel-schatten: #a9d3b5; /* Pixel-Schatten hinter dem Titel */
+  --pixel-schatten: #17251b; /* harter Schatten der Knöpfe */
+  --link: #0b57a8;
+  --fokus: #a14a00;
+  --erfolg: #11702f;
+  --warnung: #8a5300;
+  --gefahr: #b3261e;
+  --info: #0b57a8;
+  --segment-leer: #dcd9cd;
   /* Farben der Stärkeanzeige (Stufe 0 bis 4) */
-  --stufe-0: #dc2626;
-  --stufe-1: #ea580c;
-  --stufe-2: #ca8a04;
-  --stufe-3: #16a34a;
-  --stufe-4: #15803d;
-  --schatten: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 16px rgba(15, 23, 42, 0.06);
-  --radius: 10px;
-  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --schrift-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --stufe-0: #c62828;
+  --stufe-1: #d35400;
+  --stufe-2: #a07000;
+  --stufe-3: #2e8b3e;
+  --stufe-4: #0b7a35;
+  --gluehen: transparent;    /* kein Leuchten im Hellmodus */
+  --zeilen: transparent;     /* keine Bildschirm-Zeilen im Hellmodus */
+  --fenster-schatten: 0 18px 50px rgba(23, 37, 27, 0.25);
+  --schrift: ui-monospace, "Cascadia Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
   color-scheme: light;
 }
 
-/* ---------- Farben: Dunkelmodus ---------- */
+/* ---------- Farben: Dunkelmodus – klassisches grünes Terminal ---------- */
 /* Gilt, wenn der Nutzer den Dunkelmodus gewählt hat ... */
 :root[data-theme="dark"] {
-  --hintergrund: #0f141c;
-  --flaeche: #18202b;
-  --flaeche-2: #212b38;
-  --text: #e6ebf2;
-  --text-leise: #aab5c5;
-  --rand: #364357;
-  --primaer: #8ab4ff;
-  --primaer-hover: #b0ccff;
-  --primaer-text: #0b1220;
-  --fokus: #fbbf24;
-  --erfolg: #6ee7a0;
-  --erfolg-flaeche: #11291c;
-  --warnung: #fcd34d;
-  --warnung-flaeche: #2e2410;
-  --gefahr: #fca5a5;
-  --gefahr-flaeche: #341616;
-  --info-flaeche: #172540;
-  --stufe-0: #f87171;
-  --stufe-1: #fb923c;
-  --stufe-2: #facc15;
-  --stufe-3: #4ade80;
-  --stufe-4: #22c55e;
-  --schatten: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --seite: #050806;
+  --flaeche: #0c100d;
+  --flaeche-2: #121914;
+  --leiste: #171e18;
+  --fensterrand: #2b3a2f;
+  --text: #d4f5dc;
+  --text-leise: #8fbf9b;
+  --rand: #2a3a2e;
+  --akzent: #3ddc6f;
+  --akzent-hover: #6cf094;
+  --akzent-text: #04140a;
+  --akzent-flaeche: rgba(61, 220, 111, 0.12);
+  --titel-schatten: #145c2b;
+  --pixel-schatten: #000000;
+  --link: #6fd3ff;
+  --fokus: #ffbf47;
+  --erfolg: #3ddc6f;
+  --warnung: #ffbf47;
+  --gefahr: #ff6b6b;
+  --info: #6fd3ff;
+  --segment-leer: #1d2a20;
+  --stufe-0: #ff5c5c;
+  --stufe-1: #ff9a3d;
+  --stufe-2: #ffd23f;
+  --stufe-3: #5be38a;
+  --stufe-4: #3ddc6f;
+  --gluehen: rgba(61, 220, 111, 0.35);
+  --zeilen: rgba(0, 0, 0, 0.12);
+  --fenster-schatten: 0 18px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(61, 220, 111, 0.06);
   color-scheme: dark;
 }
 
 /* ... oder wenn das Betriebssystem dunkel eingestellt ist und nichts anderes gewählt wurde */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --hintergrund: #0f141c;
-    --flaeche: #18202b;
-    --flaeche-2: #212b38;
-    --text: #e6ebf2;
-    --text-leise: #aab5c5;
-    --rand: #364357;
-    --primaer: #8ab4ff;
-    --primaer-hover: #b0ccff;
-    --primaer-text: #0b1220;
-    --fokus: #fbbf24;
-    --erfolg: #6ee7a0;
-    --erfolg-flaeche: #11291c;
-    --warnung: #fcd34d;
-    --warnung-flaeche: #2e2410;
-    --gefahr: #fca5a5;
-    --gefahr-flaeche: #341616;
-    --info-flaeche: #172540;
-    --stufe-0: #f87171;
-    --stufe-1: #fb923c;
-    --stufe-2: #facc15;
-    --stufe-3: #4ade80;
-    --stufe-4: #22c55e;
-    --schatten: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --seite: #050806;
+    --flaeche: #0c100d;
+    --flaeche-2: #121914;
+    --leiste: #171e18;
+    --fensterrand: #2b3a2f;
+    --text: #d4f5dc;
+    --text-leise: #8fbf9b;
+    --rand: #2a3a2e;
+    --akzent: #3ddc6f;
+    --akzent-hover: #6cf094;
+    --akzent-text: #04140a;
+    --akzent-flaeche: rgba(61, 220, 111, 0.12);
+    --titel-schatten: #145c2b;
+    --pixel-schatten: #000000;
+    --link: #6fd3ff;
+    --fokus: #ffbf47;
+    --erfolg: #3ddc6f;
+    --warnung: #ffbf47;
+    --gefahr: #ff6b6b;
+    --info: #6fd3ff;
+    --segment-leer: #1d2a20;
+    --stufe-0: #ff5c5c;
+    --stufe-1: #ff9a3d;
+    --stufe-2: #ffd23f;
+    --stufe-3: #5be38a;
+    --stufe-4: #3ddc6f;
+    --gluehen: rgba(61, 220, 111, 0.35);
+    --zeilen: rgba(0, 0, 0, 0.12);
+    --fenster-schatten: 0 18px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(61, 220, 111, 0.06);
     color-scheme: dark;
   }
 }
@@ -103,6 +129,9 @@
   box-sizing: border-box;
 }
 
+/* Versteckte Elemente bleiben versteckt, auch wenn eine Regel "display" setzt */
+[hidden] { display: none !important; }
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -111,38 +140,59 @@ html {
 body {
   margin: 0;
   font-family: var(--schrift);
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: 0.95rem;
+  line-height: 1.6;
   color: var(--text);
-  background: var(--hintergrund);
-  display: flex;
-  flex-direction: column;
+  background: var(--seite);
   min-height: 100vh;
+  padding: 2rem 1rem;
 }
 
 h1, h2, h3 {
   line-height: 1.25;
-  margin: 0 0 0.5em;
+  margin: 0 0 0.6em;
 }
 
-h2 { font-size: 1.5rem; }
-h3 { font-size: 1.15rem; margin-top: 1.25em; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; margin-top: 1.4em; }
+
+/* Überschriften mit Zeichen davor wie in einer Kommandozeile bzw. in Markdown.
+   Die zweite "content"-Zeile (mit / "") sorgt dafür, dass Screenreader das
+   Zeichen nicht vorlesen; ältere Browser verwenden die erste Zeile. */
+.panel > h2::before {
+  content: "$ ";
+  content: "$ " / "";
+  color: var(--akzent);
+}
+
+.panel h3:not(.karte h3)::before {
+  content: "## ";
+  content: "## " / "";
+  color: var(--text-leise);
+}
 
 p { margin: 0 0 0.9em; }
 
 a {
-  color: var(--primaer);
-  text-underline-offset: 2px;
+  color: var(--link);
+  text-underline-offset: 3px;
 }
 
-a:hover { color: var(--primaer-hover); }
+a:hover { text-decoration-thickness: 2px; }
+
+strong { color: var(--text); }
 
 code, kbd {
-  font-family: var(--schrift-mono);
+  font-family: var(--schrift);
   font-size: 0.95em;
   background: var(--flaeche-2);
-  padding: 0.05em 0.35em;
-  border-radius: 4px;
+  border: 1px solid var(--rand);
+  padding: 0 0.3em;
+}
+
+::selection {
+  background: var(--akzent);
+  color: var(--akzent-text);
 }
 
 /* Gut sichtbarer Fokusrahmen für die Tastaturbedienung */
@@ -169,207 +219,324 @@ code, kbd {
   position: absolute;
   left: 0.5rem;
   top: -3rem;
-  background: var(--primaer);
-  color: var(--primaer-text);
+  background: var(--akzent);
+  color: var(--akzent-text);
   padding: 0.5rem 1rem;
-  border-radius: var(--radius);
+  font-weight: 700;
   z-index: 10;
 }
 
 .sprunglink:focus {
   top: 0.5rem;
-  color: var(--primaer-text);
+  color: var(--akzent-text);
 }
 
-/* ---------- Kopfbereich ---------- */
-.kopf {
+/* ---------- Das Terminal-Fenster ---------- */
+.terminal {
+  position: relative;
+  max-width: 58rem;
+  margin: 0 auto;
   background: var(--flaeche);
-  border-bottom: 1px solid var(--rand);
+  border: 1px solid var(--fensterrand);
+  border-radius: 10px;
+  box-shadow: var(--fenster-schatten);
+  overflow: hidden;
 }
 
-.kopf-innen {
-  max-width: 52rem;
-  margin: 0 auto;
-  padding: 1rem 1rem 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
+/* Sehr schwache Bildschirm-Zeilen wie bei einem alten Monitor (nur Dunkelmodus).
+   pointer-events: none – die Zeilen fangen keine Klicks ab. */
+.terminal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, var(--zeilen) 2px 3px);
 }
 
-.logo h1 {
-  font-size: 1.75rem;
-  margin: 0;
-  letter-spacing: -0.01em;
-}
-
-.untertitel {
-  margin: 0;
-  color: var(--text-leise);
-}
-
-/* ---------- Tabs ---------- */
-.tabs-nav {
-  max-width: 52rem;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-.tabs {
+/* Titelleiste mit den drei Fenster-Knöpfen */
+.titelleiste {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
-  gap: 0.25rem;
-}
-
-.tabs [role="tab"] {
-  font: inherit;
-  font-weight: 600;
-  color: var(--text-leise);
-  background: transparent;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  padding: 0.7rem 0.5rem;
-  cursor: pointer;
-  border-radius: 6px 6px 0 0;
-}
-
-.tabs [role="tab"]:hover {
-  color: var(--text);
-  background: var(--flaeche-2);
-}
-
-.tabs [role="tab"][aria-selected="true"] {
-  color: var(--primaer);
-  border-bottom-color: var(--primaer);
-}
-
-/* ---------- Inhalt ---------- */
-.inhalt {
-  flex: 1;
-  width: 100%;
-  max-width: 52rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 2rem;
-}
-
-.inhalt:focus { outline: none; }
-
-.panel {
-  background: var(--flaeche);
-  border: 1px solid var(--rand);
-  border-radius: var(--radius);
-  box-shadow: var(--schatten);
-  padding: 1.5rem;
-}
-
-.panel:focus-visible { outline-offset: 4px; }
-
-.einleitung {
-  color: var(--text-leise);
-}
-
-/* ---------- Knöpfe ---------- */
-.knopf {
-  font: inherit;
-  font-weight: 600;
-  display: inline-flex;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: var(--radius);
-  border: 2px solid var(--primaer);
-  background: var(--primaer);
-  color: var(--primaer-text);
-  cursor: pointer;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.9rem;
+  background: var(--leiste);
+  border-bottom: 1px solid var(--fensterrand);
 }
 
-.knopf:hover {
-  background: var(--primaer-hover);
-  border-color: var(--primaer-hover);
+.fensterknoepfe {
+  display: flex;
+  gap: 0.45rem;
 }
 
-.knopf:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.fensterknoepfe i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 
-/* Zweitrangiger Knopf (umrandet) */
-.knopf-zweit {
-  background: transparent;
-  color: var(--primaer);
+.fensterknoepfe i:nth-child(2) { background: #febc2e; }
+.fensterknoepfe i:nth-child(3) { background: #28c840; }
+
+.fenstertitel {
+  font-size: 0.8rem;
+  color: var(--text-leise);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.knopf-zweit:hover {
-  background: var(--flaeche-2);
-  color: var(--primaer-hover);
-}
-
-/* Unauffälliger Knopf (z. B. Hell/Dunkel) */
-.knopf-leise {
-  background: var(--flaeche-2);
-  border-color: var(--rand);
-  color: var(--text);
-  font-weight: 500;
-}
-
-.knopf-leise:hover {
-  background: var(--flaeche-2);
-  border-color: var(--text-leise);
-}
-
-/* Eingeschalteter Umschalter */
-.knopf-leise[aria-pressed="true"] {
-  border-color: var(--primaer);
-  color: var(--primaer);
-}
-
-/* Dezenter, runder Hell-/Dunkel-Umschalter (nur Symbol) */
+/* Dezenter Hell-/Dunkel-Umschalter (nur Symbol) rechts in der Titelleiste */
 .theme-knopf {
+  justify-self: end;
   font: inherit;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   line-height: 1;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 1px solid transparent;
-  border-radius: 50%;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-leise);
   cursor: pointer;
 }
 
 .theme-knopf:hover {
-  background: var(--flaeche-2);
+  border-color: var(--rand);
   color: var(--text);
+}
+
+/* ---------- Kopfbereich ---------- */
+.kopf {
+  padding: 1.1rem 1.75rem 0;
+}
+
+.befehlszeile {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.prompt { color: var(--akzent); font-weight: 700; }
+.pfad { color: var(--link); font-weight: 700; }
+
+.logo h1 {
+  font-size: 2.1rem;
+  margin: 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--akzent);
+  /* Pixel-Schatten wie bei einem alten Videospiel, dazu leichtes Leuchten */
+  text-shadow: 3px 3px 0 var(--titel-schatten), 0 0 14px var(--gluehen);
+  overflow-wrap: anywhere;
+}
+
+.untertitel {
+  margin: 0.25rem 0 0;
+  color: var(--text-leise);
+}
+
+.untertitel::before {
+  content: "// ";
+  content: "// " / "";
+}
+
+/* Untertitel wird beim Laden "eingetippt", danach blinkt der Cursor */
+.tippen {
+  display: inline-block;
+  vertical-align: bottom;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 24ch; /* genug Platz für "Passwort Generator" */
+  border-right: 0.6em solid var(--akzent);
+  padding-right: 0.1em;
+  animation:
+    tippen 0.9s steps(19) 0.2s backwards,
+    cursor-blinken 1s steps(1) 1.1s infinite;
+}
+
+@keyframes tippen { from { max-width: 0; } to { max-width: 19ch; } }
+@keyframes cursor-blinken { 50% { border-right-color: transparent; } }
+
+/* ---------- Tabs (wie die Fensterleiste eines Terminal-Programms) ---------- */
+.tabs-nav {
+  margin: 1.1rem -1.75rem 0;
+  background: var(--leiste);
+  border-top: 1px solid var(--rand);
+  border-bottom: 1px solid var(--rand);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 1.75rem;
+}
+
+.tabs [role="tab"] {
+  font: inherit;
+  font-weight: 700;
+  color: var(--text-leise);
+  background: transparent;
+  border: 0;
+  padding: 0.65rem 0.9rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tab-nr {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+.tab-nr::before { content: "["; }
+.tab-nr::after { content: "]"; }
+
+.tabs [role="tab"]:hover {
+  color: var(--text);
+  background: var(--akzent-flaeche);
+}
+
+.tabs [role="tab"][aria-selected="true"] {
+  color: var(--akzent-text);
+  background: var(--akzent);
+}
+
+.tabs [role="tab"][aria-selected="true"] .tab-nr { color: inherit; }
+
+.tabs [role="tab"]:focus-visible { outline-offset: -3px; }
+
+/* ---------- Inhalt ---------- */
+.inhalt {
+  padding: 1.6rem 1.75rem 2rem;
+}
+
+.inhalt:focus { outline: none; }
+
+.panel:focus-visible { outline-offset: 6px; }
+
+/* Einleitungstext als "Kommentar" */
+.einleitung {
+  color: var(--text-leise);
+}
+
+.einleitung::before {
+  content: "# ";
+  content: "# " / "";
+}
+
+/* ---------- Knöpfe (mit Pixel-Schatten, "drücken sich ein") ---------- */
+.knopf {
+  font: inherit;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--akzent);
+  border-radius: 0;
+  background: var(--akzent);
+  color: var(--akzent-text);
+  box-shadow: 4px 4px 0 var(--pixel-schatten);
+  cursor: pointer;
+  transition: transform 0.06s, box-shadow 0.06s, background-color 0.15s;
+}
+
+/* Hauptknöpfe bekommen ein "Start"-Dreieck wie in einem Spiel */
+.knopf:not(.knopf-zweit)::before {
+  content: "▶";
+  content: "▶" / "";
+  font-size: 0.75em;
+}
+
+.knopf:hover {
+  background: var(--akzent-hover);
+  border-color: var(--akzent-hover);
+}
+
+.knopf:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.knopf:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Zweitrangiger Knopf (umrandet) */
+.knopf-zweit {
+  background: var(--flaeche);
+  color: var(--akzent);
+}
+
+.knopf-zweit:hover {
+  background: var(--akzent-flaeche);
+  color: var(--akzent);
+  border-color: var(--akzent);
+}
+
+/* Eingeschalteter Umschalter (z. B. "Anzeigen" im Prüfer) */
+.knopf-zweit[aria-pressed="true"] {
+  background: var(--akzent-flaeche);
 }
 
 .knopfreihe {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1rem 0;
+  gap: 0.9rem;
+  margin: 1.1rem 0 1.2rem;
 }
 
 /* ---------- Ergebnisanzeige (Passwort, Passphrase, PIN) ---------- */
+.feld-titel {
+  color: var(--text-leise);
+}
+
+.feld-titel::before {
+  content: "> ";
+  content: "> " / "";
+  color: var(--akzent);
+}
+
 .ergebnis {
   display: block;
-  font-family: var(--schrift-mono);
-  font-size: 1.35rem;
-  line-height: 1.4;
-  padding: 1rem 1.1rem;
+  font-size: 1.4rem;
+  line-height: 1.45;
+  padding: 0.9rem 1rem;
   background: var(--flaeche-2);
   border: 1px solid var(--rand);
-  border-radius: var(--radius);
-  min-height: 3.5rem;
+  border-left: 4px solid var(--akzent);
+  min-height: 3.6rem;
   overflow-wrap: anywhere;
   word-break: break-all;
   user-select: all;
+  text-shadow: 0 0 10px var(--gluehen);
 }
+
+/* Blinkender Block-Cursor hinter dem Ergebnis (wird nicht mitkopiert) */
+.ergebnis:not(.ergebnis-leer):not(:has(.pin-liste))::after {
+  content: "█";
+  content: "█" / "";
+  color: var(--akzent);
+  margin-left: 0.1em;
+  animation: blinken 1s steps(1) infinite;
+  user-select: none;
+}
+
+@keyframes blinken { 50% { opacity: 0; } }
 
 /* Passphrasen möglichst an den Trennzeichen umbrechen, nicht mitten im Wort */
 #pp-ausgabe {
@@ -377,10 +544,10 @@ code, kbd {
 }
 
 .ergebnis-leer {
-  font-family: var(--schrift);
   font-size: 1rem;
   color: var(--text-leise);
   user-select: none;
+  text-shadow: none;
 }
 
 /* Liste mehrerer PINs */
@@ -394,17 +561,22 @@ code, kbd {
 }
 
 /* ---------- Formularelemente ---------- */
+/* Einstellungen als Kasten mit Doppellinie, wie ein Dialog in einem Terminal-Programm */
 .optionen {
-  border: 1px solid var(--rand);
-  border-radius: var(--radius);
-  padding: 1rem 1.1rem 0.5rem;
-  margin: 1.25rem 0 0;
+  border: 3px double var(--rand);
+  padding: 1rem 1.1rem 0.4rem;
+  margin: 1.4rem 0 0;
+  min-width: 0;
 }
 
 .optionen legend {
   font-weight: 700;
-  padding: 0 0.35rem;
+  padding: 0 0.5rem;
+  color: var(--akzent);
 }
+
+.optionen legend::before { content: "[ "; content: "[ " / ""; color: var(--text-leise); }
+.optionen legend::after { content: " ]"; content: " ]" / ""; color: var(--text-leise); }
 
 .feld {
   margin-bottom: 1rem;
@@ -413,13 +585,13 @@ code, kbd {
 .feld > label,
 .feld-titel {
   display: block;
-  font-weight: 600;
-  margin-bottom: 0.3rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
 }
 
 .feld-hilfe {
   display: block;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--text-leise);
   margin-top: 0.2rem;
 }
@@ -437,41 +609,102 @@ code, kbd {
 }
 
 .regler-wert {
-  font-family: var(--schrift-mono);
   font-weight: 700;
   font-size: 1.1rem;
-  min-width: 2.5rem;
-  text-align: right;
+  min-width: 3.2rem;
+  text-align: center;
+  color: var(--akzent);
+  border: 1px solid var(--rand);
+  background: var(--flaeche-2);
+  padding: 0.1rem 0.3rem;
 }
 
+/* Schieberegler im Terminal-Stil: gestrichelte Spur, eckiger Block als Griff */
 input[type="range"] {
-  accent-color: var(--primaer);
-  height: 2rem;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 2.2rem;
   cursor: pointer;
 }
 
-/* Kontrollkästchen mit grosser Klickfläche */
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--text-leise) 0 6px, transparent 6px 10px);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--text-leise) 0 6px, transparent 6px 10px);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 4px;
+  background: var(--akzent);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.1rem;
+  height: 1.6rem;
+  margin-top: calc((4px - 1.6rem) / 2);
+  background: var(--akzent);
+  border: 2px solid var(--flaeche);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--pixel-schatten), 0 0 10px var(--gluehen);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 1.1rem;
+  height: 1.6rem;
+  background: var(--akzent);
+  border: 2px solid var(--flaeche);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--pixel-schatten), 0 0 10px var(--gluehen);
+}
+
+/* Kontrollkästchen mit grosser Klickfläche, eckig wie [■] */
 .auswahl {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.35rem 0;
+  gap: 0.7rem;
+  padding: 0.4rem 0;
   cursor: pointer;
 }
 
-.auswahl input {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0.15rem 0 0;
+.auswahl input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0.1rem 0 0;
   flex-shrink: 0;
-  accent-color: var(--primaer);
+  border: 2px solid var(--akzent);
+  border-radius: 0;
+  background: var(--flaeche);
+  display: grid;
+  place-content: center;
   cursor: pointer;
 }
+
+.auswahl input[type="checkbox"]::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  background: var(--akzent);
+  transform: scale(0);
+  transition: transform 0.1s;
+}
+
+.auswahl input[type="checkbox"]:checked::before { transform: scale(1); }
+
+.auswahl:hover input[type="checkbox"] { background: var(--akzent-flaeche); }
 
 .auswahl-gitter {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0 1.2rem;
   margin-bottom: 0.5rem;
 }
 
@@ -481,12 +714,14 @@ input[type="password"],
 input[type="number"] {
   font: inherit;
   color: var(--text);
-  background: var(--flaeche);
-  border: 2px solid var(--rand);
-  border-radius: var(--radius);
+  background: var(--flaeche-2);
+  border: 1px solid var(--rand);
+  border-bottom: 2px solid var(--akzent);
+  border-radius: 0;
   padding: 0.5rem 0.7rem;
   min-height: 2.75rem;
   max-width: 100%;
+  caret-color: var(--akzent);
 }
 
 select:hover,
@@ -494,36 +729,56 @@ input[type="text"]:hover,
 input[type="password"]:hover,
 input[type="number"]:hover {
   border-color: var(--text-leise);
+  border-bottom-color: var(--akzent);
 }
+
+select { cursor: pointer; }
 
 input[type="number"] {
   width: 6rem;
 }
 
-/* Passwortfeld mit Ein-/Ausblenden-Knopf */
+/* Passwortfeld mit Eingabezeichen davor und Ein-/Ausblenden-Knopf */
 .eingabe-zeile {
   display: flex;
-  gap: 0.5rem;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.eingabe-zeile::before {
+  content: "❯";
+  content: "❯" / "";
+  align-self: center;
+  color: var(--akzent);
+  font-weight: 700;
+  font-size: 1.2rem;
 }
 
 .eingabe-zeile input {
   flex: 1;
   min-width: 0;
-  font-family: var(--schrift-mono);
   font-size: 1.1rem;
+  caret-shape: block;
 }
 
-/* ---------- Stärkeanzeige ---------- */
+/* ---------- Stärkeanzeige als Segment-Leiste (wie eine Lebensleiste) ---------- */
 .staerke {
-  margin-top: 0.9rem;
+  margin-top: 1rem;
 }
 
 .staerke-balken {
-  height: 0.6rem;
-  background: var(--flaeche-2);
-  border: 1px solid var(--rand);
-  border-radius: 999px;
+  position: relative;
+  height: 0.9rem;
+  background: var(--segment-leer);
   overflow: hidden;
+}
+
+/* Die Lücken zwischen den 10 Segmenten werden darübergelegt */
+.staerke-balken::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 3px), var(--flaeche) calc(10% - 3px) 10%);
 }
 
 .staerke-balken span {
@@ -531,57 +786,82 @@ input[type="number"] {
   height: 100%;
   width: 0;
   background: var(--stufe-0);
-  border-radius: 999px;
-  transition: width 0.25s ease, background-color 0.25s ease;
+  transition: width 0.25s steps(5), background-color 0.25s;
 }
 
 .staerke[data-stufe="0"] .staerke-balken span { background: var(--stufe-0); }
 .staerke[data-stufe="1"] .staerke-balken span { background: var(--stufe-1); }
 .staerke[data-stufe="2"] .staerke-balken span { background: var(--stufe-2); }
 .staerke[data-stufe="3"] .staerke-balken span { background: var(--stufe-3); }
-.staerke[data-stufe="4"] .staerke-balken span { background: var(--stufe-4); }
+.staerke[data-stufe="4"] .staerke-balken span { background: var(--stufe-4); box-shadow: 0 0 10px var(--gluehen); }
 
 .staerke-text {
-  margin: 0.4rem 0 0;
-  font-size: 0.95rem;
+  margin: 0.45rem 0 0;
+  font-size: 0.9rem;
 }
 
 .staerke-text strong { font-weight: 700; }
 
-/* ---------- Hinweisboxen ---------- */
+.staerke[data-stufe="0"] .staerke-text strong { color: var(--gefahr); }
+.staerke[data-stufe="4"] .staerke-text strong { color: var(--akzent); }
+
+/* Kleine Anleihe beim Videospiel: höchste Stufe = "MAX" */
+.staerke[data-stufe="4"] .staerke-text::after {
+  content: " ★ MAX";
+  content: " ★ MAX" / "";
+  font-weight: 700;
+  color: var(--akzent);
+}
+
+/* ---------- Hinweisboxen (Kasten mit Beschriftung im Rahmen, wie Log-Meldungen) ---------- */
 .hinweis {
-  border-left: 5px solid var(--primaer);
-  background: var(--info-flaeche);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  padding: 0.8rem 1rem;
-  margin: 1rem 0;
+  --hinweis-farbe: var(--info);
+  position: relative;
+  border: 1px solid var(--hinweis-farbe);
+  border-left-width: 4px;
+  background: color-mix(in srgb, var(--hinweis-farbe) 7%, var(--flaeche));
+  padding: 1rem 1rem 0.8rem;
+  margin: 1.6rem 0 1rem;
+}
+
+.hinweis::before {
+  content: "INFO";
+  content: "INFO" / "";
+  position: absolute;
+  top: -0.75em;
+  left: 0.7rem;
+  padding: 0 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: var(--hinweis-farbe);
+  background: var(--flaeche);
+  border: 1px solid var(--hinweis-farbe);
 }
 
 .hinweis > :last-child { margin-bottom: 0; }
 
-.hinweis-erfolg {
-  border-left-color: var(--erfolg);
-  background: var(--erfolg-flaeche);
-}
+.hinweis-erfolg { --hinweis-farbe: var(--erfolg); }
+.hinweis-erfolg::before { content: "OK"; content: "OK" / ""; }
 
-.hinweis-warnung {
-  border-left-color: var(--warnung);
-  background: var(--warnung-flaeche);
-}
+.hinweis-warnung { --hinweis-farbe: var(--warnung); }
+.hinweis-warnung::before { content: "WARNUNG"; content: "WARNUNG" / ""; }
 
-.hinweis-fehler {
-  border-left-color: var(--gefahr);
-  background: var(--gefahr-flaeche);
-}
+.hinweis-fehler { --hinweis-farbe: var(--gefahr); }
+.hinweis-fehler::before { content: "ALARM"; content: "ALARM" / ""; }
 
 .hinweis-titel {
   font-weight: 700;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.3rem;
+  color: var(--hinweis-farbe);
 }
+
+.hinweis .knopf { margin-top: 0.3rem; }
 
 /* Zahlen/Kennwerte unter einem Ergebnis */
 .kennwert {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--text-leise);
   margin: 0.5rem 0 0;
 }
@@ -595,24 +875,53 @@ input[type="number"] {
 
 .tippliste {
   margin: 0.3rem 0 0;
-  padding-left: 1.25rem;
+  padding-left: 0;
+  list-style: none;
 }
 
-.tippliste li { margin-bottom: 0.25rem; }
+.tippliste li {
+  position: relative;
+  padding-left: 1.4rem;
+  margin-bottom: 0.3rem;
+}
 
-/* Aufklappbare Erklärung */
+.tippliste li::before {
+  content: "-";
+  content: "-" / "";
+  position: absolute;
+  left: 0.3rem;
+  color: var(--akzent);
+  font-weight: 700;
+}
+
+.hinweis .tippliste li::before { color: var(--hinweis-farbe); }
+
+/* Aufklappbare Erklärung mit [+] / [-] */
 .erklaerung {
-  margin-top: 1.25rem;
-  border: 1px solid var(--rand);
-  border-radius: var(--radius);
+  margin-top: 1.5rem;
+  border: 1px dashed var(--rand);
   padding: 0.6rem 1rem;
   background: var(--flaeche-2);
 }
 
 .erklaerung summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
   padding: 0.2rem 0;
+  list-style: none;
+}
+
+.erklaerung summary::-webkit-details-marker { display: none; }
+
+.erklaerung summary::before {
+  content: "[+] ";
+  content: "[+] " / "";
+  color: var(--akzent);
+}
+
+.erklaerung[open] summary::before {
+  content: "[-] ";
+  content: "[-] " / "";
 }
 
 .erklaerung > p {
@@ -621,10 +930,12 @@ input[type="number"] {
 
 .erklaerung ol {
   margin: 0.6rem 0 0.3rem;
-  padding-left: 1.3rem;
+  padding-left: 1.6rem;
 }
 
 .erklaerung li { margin-bottom: 0.4rem; }
+
+.erklaerung li::marker { color: var(--akzent); font-weight: 700; }
 
 .erklaerung code { overflow-wrap: anywhere; }
 
@@ -633,20 +944,22 @@ input[type="number"] {
 /* ---------- Tipps ---------- */
 .tipps-gitter {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.1rem;
   margin-top: 1rem;
 }
 
 .karte {
   background: var(--flaeche-2);
   border: 1px solid var(--rand);
-  border-radius: var(--radius);
+  border-top: 3px solid var(--akzent);
   padding: 1rem 1.1rem;
 }
 
 .karte h3 {
   margin-top: 0;
+  color: var(--akzent);
+  font-size: 1rem;
 }
 
 .karte > :last-child { margin-bottom: 0; }
@@ -656,28 +969,94 @@ input[type="number"] {
   margin: 0.4rem 0 0;
 }
 
-/* ---------- Fussbereich ---------- */
+.karte li::marker { color: var(--akzent); }
+
+/* ---------- Fussbereich als Statusleiste ---------- */
 .fuss {
-  border-top: 1px solid var(--rand);
-  background: var(--flaeche);
+  border-top: 1px solid var(--fensterrand);
+  background: var(--leiste);
   color: var(--text-leise);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   text-align: center;
-  padding: 1.25rem 1rem;
+  padding: 0.9rem 1.25rem;
 }
 
-.fuss p { margin: 0.25rem auto; max-width: 52rem; }
+.fuss p { margin: 0.2rem auto; }
 
-/* ---------- Kleine Bildschirme (Handy) ---------- */
-@media (max-width: 30rem) {
-  .panel { padding: 1.1rem; }
-  .logo h1 { font-size: 1.45rem; }
-  .ergebnis { font-size: 1.15rem; }
-  .tabs { grid-template-columns: repeat(3, 1fr); }
+.fuss strong { color: var(--akzent); }
+
+/* ---------- Mittlere Bildschirme (Tablet) ---------- */
+@media (max-width: 48rem) {
+  body { padding: 1rem 0.75rem; }
+  .kopf { padding: 1rem 1.25rem 0; }
+  .tabs-nav { margin: 1rem -1.25rem 0; }
+  .tabs { padding: 0 1.25rem; }
+  .inhalt { padding: 1.4rem 1.25rem 1.75rem; }
+}
+
+/* ---------- Kleine Bildschirme (Handy): Fenster füllt den ganzen Bildschirm ---------- */
+@media (max-width: 36rem) {
+  body {
+    padding: 0;
+    font-size: 0.9rem;
+  }
+
+  .terminal {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100vh;
+  }
+
+  .fensterknoepfe i { width: 0.65rem; height: 0.65rem; }
+
+  .kopf { padding: 0.9rem 1rem 0; }
+  .befehlszeile { font-size: 0.78rem; }
+  .logo h1 { font-size: 1.55rem; letter-spacing: 0.08em; text-shadow: 2px 2px 0 var(--titel-schatten), 0 0 12px var(--gluehen); }
+
+  /* Tabs: drei pro Zeile, gleich breit, ohne Nummern */
+  .tabs-nav { margin: 0.9rem -1rem 0; }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0;
+  }
+  .tabs [role="tab"] {
+    justify-content: center;
+    padding: 0.6rem 0.25rem;
+    font-size: 0.85rem;
+  }
+  .tab-nr { display: none; }
+
+  .inhalt { padding: 1.25rem 1rem 1.5rem; }
+  h2 { font-size: 1.15rem; }
+  .ergebnis { font-size: 1.15rem; padding: 0.8rem; }
   .knopfreihe .knopf { flex: 1 1 auto; }
+  .optionen { padding: 0.8rem 0.8rem 0.3rem; }
+  .eingabe-zeile::before { display: none; }
+  .tipps-gitter { grid-template-columns: 1fr; }
+}
+
+/* Windows-Kontrastdesign: eigene Kästchen und Regler wieder durch die normalen ersetzen */
+@media (forced-colors: active) {
+  .auswahl input[type="checkbox"],
+  input[type="range"] {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+  .auswahl input[type="checkbox"]::before { display: none; }
+  .terminal::after { display: none; }
+}
+
+/* Wer mehr Kontrast eingestellt hat, bekommt keine Bildschirm-Zeilen und kein Leuchten */
+@media (prefers-contrast: more) {
+  .terminal::after { display: none; }
+  :root { --gluehen: transparent; }
 }
 
 /* Bewegungen reduzieren, wenn der Nutzer das wünscht */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .tippen { animation: none; }
+  .ergebnis::after { animation: none !important; }
 }

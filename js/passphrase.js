@@ -17,7 +17,8 @@ import {
   zeigeStaerke,
   stufeAusBits,
   formatiereZahl,
-  ansagen
+  ansagen,
+  zeigeErgebnisText
 } from './main.js';
 
 /** Verfügbare Wortlisten (relative Pfade, damit es im Unterordner funktioniert). */
@@ -133,6 +134,7 @@ function initialisiere() {
 
   let aktuelleListe = null; // die gerade verwendete Wortliste
   let ladeNummer = 0;       // verhindert, dass eine langsame alte Anfrage eine neuere überschreibt
+  let aktuellePassphrase = ''; // zuletzt erzeugte Passphrase (nur im Arbeitsspeicher, für den Kopieren-Knopf)
 
   /** Zeigt eine Meldung (oder versteckt sie bei leerem Text). */
   function zeigeMeldung(text, art = 'warnung') {
@@ -143,7 +145,8 @@ function initialisiere() {
 
   /** Setzt die Anzeige in einen "nicht verfügbar"-Zustand. */
   function zeigeLeer(text) {
-    el.ausgabe.textContent = text;
+    aktuellePassphrase = '';
+    zeigeErgebnisText(el.ausgabe, text);
     el.ausgabe.classList.add('ergebnis-leer');
     el.neu.disabled = true;
     el.kopieren.disabled = true;
@@ -164,7 +167,7 @@ function initialisiere() {
       if (nummer !== ladeNummer) return; // inzwischen wurde etwas anderes gewählt
       aktuelleListe = liste;
       el.neu.disabled = false;
-      generieren();
+      generieren({ effekt: true });
     } catch (fehler) {
       if (nummer !== ladeNummer) return;
       zeigeLeer('Keine Passphrase möglich');
@@ -178,7 +181,9 @@ function initialisiere() {
   }
 
   /** Erzeugt eine neue Passphrase mit der aktuellen Liste. */
-  function generieren() {
+  /** @param {{effekt?: boolean}|Event} [einstellung] effekt: true = Zeichen "rattern" kurz durch */
+  function generieren(einstellung) {
+    const effekt = einstellung?.effekt === true;
     const anzahl = Number(el.anzahl.value);
     el.anzahlWert.textContent = String(anzahl);
     if (!aktuelleListe) return;
@@ -190,7 +195,8 @@ function initialisiere() {
     };
 
     el.ausgabe.classList.remove('ergebnis-leer');
-    el.ausgabe.textContent = erzeugePassphrase(aktuelleListe, anzahl, optionen);
+    aktuellePassphrase = erzeugePassphrase(aktuelleListe, anzahl, optionen);
+    zeigeErgebnisText(el.ausgabe, aktuellePassphrase, { effekt });
     el.kopieren.disabled = false;
 
     const groesse = aktuelleListe.length;
@@ -224,13 +230,13 @@ function initialisiere() {
   }
 
   el.neu.addEventListener('click', () => {
-    generieren();
+    generieren({ effekt: true });
     ansagen('Neue Passphrase erstellt.');
   });
 
   el.kopieren.addEventListener('click', () => {
-    if (el.ausgabe.classList.contains('ergebnis-leer')) return;
-    kopiereText(el.ausgabe.textContent, el.kopieren);
+    if (!aktuellePassphrase) return;
+    kopiereText(aktuellePassphrase, el.kopieren);
   });
 
   // Die Liste erst laden, wenn der Tab zum ersten Mal geöffnet wird

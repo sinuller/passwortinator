@@ -10,8 +10,6 @@ mitgeschnitten**. Der Passwortinator ist **kein Passwort-Manager**.
 
 🔗 **Live-Seite:** <https://sinuller.github.io/passwortinator/>
 
-🎨 **Design-Vorschläge (Entwurf):** <https://sinuller.github.io/passwortinator/entwuerfe/design-vorschlaege.html>
-
 <!-- Screenshot: Bild als docs/screenshot.png ablegen und die folgende Zeile aktivieren -->
 <!-- ![Screenshot des Passwortinators](docs/screenshot.png) -->
 _Screenshot folgt._
@@ -27,6 +25,9 @@ _Screenshot folgt._
 | **PIN** | PINs mit 4–12 Ziffern (Standard 6), bis zu 10 auf einmal. Unsichere PINs (z. B. 1234, 0000, 1212, Jahreszahlen, Geburtsdaten, häufige PINs) werden automatisch verworfen. Anzeige der möglichen Kombinationen. |
 | **Prüfen** | Stärkebewertung mit zxcvbn-ts (Punktzahl 0–4, geschätzte Knackzeit, Tipps auf Deutsch). Abgleich mit rund 140'000 häufigen Passwörtern (weltweit, Deutsch, Französisch, Chinesisch und 27 weitere Sprachen sowie eine Datenleak-Liste). Sobald man kurz nicht mehr tippt, wird automatisch geprüft, ob das Passwort in bekannten Datenleaks vorkommt (Have I Been Pwned, mit k-Anonymität). Treffer stufen die Bewertung auf «Sehr schwach» herunter. |
 | **Tipps** | Einfache Tipps zu langen Passwörtern, Wiederverwendung, Passwort-Managern, Zwei-Faktor-Authentifizierung und sicheren PINs. |
+
+**Design:** Die Seite sieht aus wie ein Terminal-Fenster (Kommandozeile), mit ein
+paar Anleihen bei alten Videospielen – Details in [`docs/aufbau.md`](docs/aufbau.md#design-terminal).
 
 Ausserdem: Hell- und Dunkelmodus, auf Handy, Tablet und Desktop nutzbar,
 vollständig mit der Tastatur bedienbar.
@@ -120,16 +121,6 @@ Die technische Dokumentation liegt im Ordner [`docs/`](docs/):
 - [Herkunft und Aufbereitung der Daten](docs/daten.md)
 
 Die verbindlichen Projektregeln stehen in [`CLAUDE.md`](CLAUDE.md).
-
-## Team
-
-| Name | Rolle |
-|---|---|
-| **Diar** | Projektleiter |
-| **Lars** | Stellvertretender Projektleiter |
-| **Linus** | Website-Hosting |
-
-Alle drei sind zuständig für Features, Dokumentation und Code-Entwicklung.
 
 ## Lizenz
 

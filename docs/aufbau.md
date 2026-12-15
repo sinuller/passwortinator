@@ -8,8 +8,8 @@ lädt die Dateien so, wie sie im Repository liegen.
 ```
 /
 ├── index.html            Einzige HTML-Seite mit allen fünf Tabs
-├── favicon.svg           Symbol im Browser-Tab
-├── css/style.css         Gesamtes Layout, Hell-/Dunkelmodus
+├── favicon.svg           Symbol im Browser-Tab (Terminal-Zeichen >_)
+├── css/style.css         Gesamtes Layout im Terminal-Design, Hell-/Dunkelmodus
 ├── js/
 │   ├── main.js           Gemeinsame Funktionen, Tabs, Theme
 │   ├── generator.js      Passwort-Generator
@@ -43,6 +43,7 @@ checker.js ───┘
 | `zufallsIndex(max)` | Sichere Zufallszahl 0 … max-1 (Rejection Sampling, siehe [generatoren.md](generatoren.md)) |
 | `zufallsElement(liste)`, `mischen(liste)` | Zufälliges Element bzw. Fisher-Yates-Mischen |
 | `kopiereText(text, knopf)` | Kopieren in die Zwischenablage mit „Kopiert ✓“ am Knopf |
+| `zeigeErgebnisText(element, text, {effekt})` | Zeigt ein Ergebnis an; mit `effekt: true` „rattern“ die Zeichen kurz durch (höchstens ca. 0.8 s, entfällt bei „Bewegung reduzieren“). Kopiert wird immer der echte Wert, nie der Text während des Effekts. |
 | `zeigeStaerke(element, stufe, zusatz)` | Stärkebalken (Stufe 0–4) mit Text |
 | `stufeAusBits(bits)` | Ordnet einer Entropie eine Stufe zu (siehe [entropie.md](entropie.md)) |
 | `formatiereZahl(zahl)` | Schweizer Zahlenformat (1’000’000) |
@@ -62,11 +63,41 @@ Hell-/Dunkelmodus ein.
   `passphrase.js` und `checker.js` nutzen es, um ihre Daten erst beim ersten Öffnen
   des Tabs zu laden (die Seite startet dadurch schneller).
 
+## Design: Terminal
+
+Die Seite sieht aus wie ein Terminal-Fenster (Kommandozeile), mit ein paar
+Anleihen bei alten Videospielen.
+
+- **Fenster:** Titelleiste mit drei Fenster-Knöpfen (nur Dekoration), darin rechts
+  der Hell-/Dunkel-Umschalter. Darunter eine Befehlszeile, der Titel mit
+  Pixel-Schatten und ein Untertitel, der beim Laden „eingetippt“ wird.
+- **Tabs** wie die Leiste eines Terminal-Programms (`[1] Passwort` …), der aktive
+  Tab ist ausgefüllt.
+- **Überschriften und Texte** mit Zeichen davor: `$` für Überschriften, `#` für
+  Einleitungen (wie ein Kommentar), `>` vor Ergebnissen, `##` für Zwischentitel.
+  Diese Zeichen kommen aus dem CSS (`content: "$ " / ""`) und werden von
+  Screenreadern nicht vorgelesen.
+- **Ergebnis** mit blinkendem Block-Cursor, der nicht mitkopiert wird.
+- **Knöpfe** eckig mit hartem Pixel-Schatten, sie „drücken sich ein“; Hauptknöpfe
+  haben ein Start-Dreieck ▶ wie in einem Spiel.
+- **Stärkeanzeige** als Leiste mit 10 Segmenten (wie eine Lebensleiste), bei der
+  höchsten Stufe steht „★ MAX“.
+- **Hinweise** als Kästen mit Beschriftung im Rahmen: INFO, OK, WARNUNG, ALARM.
+- **Einstellungen** in einem Kasten mit Doppellinie, Kontrollkästchen eckig
+  (`[■]`), Schieberegler mit gestrichelter Spur.
+- **Lesbarkeit:** Durchgehend die Monospace-Schrift des Systems (keine externen
+  Schriften). Leuchten und feine Bildschirm-Zeilen gibt es nur im Dunkelmodus und
+  nur sehr schwach; bei „Mehr Kontrast“ und im Windows-Kontrastdesign fallen sie
+  weg.
+- **Handy:** Unter 36rem Breite füllt das Fenster den ganzen Bildschirm, die Tabs
+  stehen zu dritt in einer Zeile, Knöpfe werden breiter.
+
 ## Hell-/Dunkelmodus
 
 - Standard ist die Einstellung des Betriebssystems (`prefers-color-scheme`).
 - Der Knopf „Dunkelmodus“ setzt `data-theme="dark"` bzw. `"light"` auf `<html>`.
   Die Wahl wird als einzige Einstellung im `localStorage` gespeichert.
+- Dunkel ist das klassische grüne Terminal, hell ein „Papier-Terminal“ mit dunkelgrüner Schrift.
 - Alle Farben sind CSS-Variablen in `css/style.css`. Die Kontraste erfüllen
   mindestens WCAG AA.
 

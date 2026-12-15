@@ -99,6 +99,59 @@ export function ansagen(text) {
 }
 
 /* =========================================================
+   2b. Ergebnis anzeigen (mit "Durchrattern" wie im Terminal)
+   ========================================================= */
+
+const BEWEGUNG_REDUZIERT = window.matchMedia('(prefers-reduced-motion: reduce)');
+const laufendeEffekte = new WeakMap(); // Element -> laufender Intervall-Timer
+
+/**
+ * Schreibt ein Ergebnis (Passwort, Passphrase, PIN) in ein Element.
+ * Mit { effekt: true } "rattern" die Zeichen kurz durch und bleiben dann
+ * von links nach rechts stehen – wie in einem Terminal aus einem Film.
+ * Der Effekt dauert höchstens etwa 0.8 Sekunden und entfällt, wenn im
+ * Betriebssystem "Bewegung reduzieren" eingeschaltet ist.
+ *
+ * Wichtig: Während des Effekts steht im Element kurz zufälliger Text.
+ * Zum Kopieren deshalb immer den echten Wert verwenden, nicht textContent.
+ *
+ * @param {HTMLElement} element
+ * @param {string} text
+ * @param {{effekt?: boolean}} [optionen]
+ */
+export function zeigeErgebnisText(element, text, { effekt = false } = {}) {
+  clearInterval(laufendeEffekte.get(element));
+  laufendeEffekte.delete(element);
+  element.textContent = text;
+
+  if (!effekt || BEWEGUNG_REDUZIERT.matches) return;
+  const zeichen = Array.from(text);
+  // Zufällige Zwischenzeichen stammen aus dem Ergebnis selbst
+  // (bei einer PIN also nur Ziffern). Leerzeichen bleiben stehen.
+  const vorrat = zeichen.filter((z) => z.trim() !== '');
+  if (vorrat.length === 0) return;
+
+  let schritt = 0;
+  const timer = setInterval(() => {
+    schritt++;
+    let fertig = true;
+    const anzeige = zeichen.map((z, i) => {
+      const ende = 3 + Math.floor((i * 18) / zeichen.length);
+      if (schritt >= ende || z.trim() === '') return z;
+      fertig = false;
+      return zufallsElement(vorrat);
+    });
+    element.textContent = anzeige.join('');
+    if (fertig) {
+      clearInterval(timer);
+      laufendeEffekte.delete(element);
+      element.textContent = text;
+    }
+  }, 35);
+  laufendeEffekte.set(element, timer);
+}
+
+/* =========================================================
    3. Kopieren in die Zwischenablage
    ========================================================= */
 
